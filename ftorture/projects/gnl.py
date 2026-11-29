@@ -180,7 +180,7 @@ class GnlProject(Project):
                 if obj is None:
                     job["error"] = "compile"
                     return job
-                objects.append(obj)
+                objects.append(ctx.without_main(obj, out / "nomain"))
             tests = [ctx.root / "src/gnl" / name for name in ("gnl.c", "proj.c", "t_gnl.c", "b_gnl.c",
                                                               "t_gnl_custom.c")]
             if part == 2:
@@ -212,6 +212,7 @@ class GnlProject(Project):
                     ctx, [ctx.options.directory / f"{name}{suffix}.c" for name in
                           ("get_next_line", "get_next_line_utils")], out / "san",
                     defines=definitions, includes=[ctx.options.directory])
+                built = [ctx.without_main(obj, out / "nomain-san") for obj in built]
                 if built and ctx.compile([*common, *built, *wraps, *sanitize.LINK_FLAGS, "-lm",
                                           "-o", out / "tester-san"], out / "san-link.log"):
                     job["san"] = out / "tester-san"

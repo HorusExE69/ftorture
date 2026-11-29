@@ -62,7 +62,11 @@ class ArchiveProject(Project):
             raise RunnerError(ctx.message("Command failed; see", "Échec ; voir") + f" {logs / (bad.stem + '.log')}")
         args = [*ctx.cc, *objects,
                 "-Wl,--wrap=malloc", "-Wl,--wrap=free",
-                *(f"-Wl,-u,{symbol}" for symbol in symbols), archive, *(self.extra_archives(ctx) if extra else ()),
+                *(f"-Wl,-u,{symbol}" for symbol in symbols),
+                # a main() in the student's archive would clash with the tester's
+                ctx.without_main(archive, ctx.build / "nomain" / name),
+                *(ctx.without_main(extra_archive, ctx.build / "nomain" / name)
+                  for extra_archive in (self.extra_archives(ctx) if extra else ())),
                 *flags, "-lm", "-o", executable]
         ctx.require(args, ctx.build / "link.log")
         return executable

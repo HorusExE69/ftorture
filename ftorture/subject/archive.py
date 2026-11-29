@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from ..checks import CheckSession
 from ..runtime import Context, RunnerError
-from .common import (allowed_path, check_bonus_files, check_compile_commands, check_files, check_readme, check_norm,
+from .common import (allowed_path, check_bonus_files, check_no_main, check_compile_commands, check_files, check_readme, check_norm,
                      check_symbols, symbols)
 from .includes import IncludeAnalysis
 from .prototypes import check_prototypes, expected_prototypes
@@ -95,6 +95,7 @@ def archive_checks(ctx: Context, project: "ArchiveProject", *, algorithm: bool =
             entries = symbols(session, [archive, libft])
         else:
             entries = symbols(session, [archive])
+        check_no_main(session, entries)
         check_symbols(session, entries, allowed={"malloc", "free", "write"},
                       required=[name for name, _, _ in expected_prototypes(session)], libft=linked_list)
         check_prototypes(session, project.header, project.subject, linked_list=linked_list)

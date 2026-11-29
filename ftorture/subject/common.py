@@ -310,3 +310,15 @@ def check_bonus_files(session: CheckSession, all_dry: str, bonus_dry: str, *, re
                    else f"{len(only_sources) + len(only_headers)} fichiers propres au bonus, tous en *_bonus.c / *_bonus.h") + note_fr,
                   soft=True)
     session.details(bad)
+
+
+def check_no_main(session: CheckSession, entries: list[tuple[str, str, str]]) -> None:
+    """A library (libft, ft_printf, get_next_line) must not define main(): the
+    evaluation links its own main, so the build fails. ftorture renames it to
+    run its tests anyway (runtime.without_main), but it is a submission error."""
+    owners = sorted({Path(owner).name for kind, name, owner in entries if name == "main" and kind in "Tt"})
+    session.check("KO" if owners else "OK", "No main()", "Pas de main()",
+                  "main() defined in " + ", ".join(owners) + ": the evaluation's own main will clash"
+                  if owners else "no main() in the submitted files",
+                  "main() défini dans " + ", ".join(owners) + " : le main de la correction entrera en conflit"
+                  if owners else "aucun main() dans les fichiers rendus")

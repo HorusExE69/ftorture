@@ -163,6 +163,21 @@ class Context:
         os.replace(temporary, target)
         return target
 
+    def without_main(self, path: Path, out_dir: Path) -> Path:
+        """The student's object or archive with its main() renamed (the tester
+        has its own): a copy in out_dir when it defines main, else path itself.
+        The checks still report that main() as a submission error."""
+        result = subprocess.run(["nm", "--defined-only", str(path)], env=self.env,
+                                capture_output=True, text=True, check=False)
+        if not any(line.split()[-2:] in (["T", "main"], ["t", "main"]) for line in result.stdout.splitlines()
+                   if len(line.split()) >= 2):
+            return path
+        out_dir.mkdir(parents=True, exist_ok=True)
+        target = out_dir / f"nomain-{Path(path).name}"
+        self.require(["objcopy", "--redefine-sym", "main=ftorture_student_main", path, target],
+                     out_dir / f"nomain-{Path(path).name}.log")
+        return target
+
     def compile(self, args: list[str | Path], log: Path) -> bool:
         return self.command([*self.cc, *args], log=log) == 0
 

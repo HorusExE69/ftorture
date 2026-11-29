@@ -3,7 +3,7 @@ from pathlib import Path
 
 from ..checks import CheckSession
 from ..runtime import Context
-from .common import allowed_path, check_files, check_norm, check_readme, check_symbols, symbols
+from .common import check_no_main, allowed_path, check_files, check_norm, check_readme, check_symbols, symbols
 from .includes import IncludeAnalysis
 from .prototypes import check_prototypes
 
@@ -53,6 +53,7 @@ def gnl_checks(ctx: Context, header: str, subject: str) -> None:
         check_norm(session)
         IncludeAnalysis(session).run()
         if objects:
+            check_no_main(session, symbols(session, objects))
             check_symbols(session, symbols(session, objects), allowed={"read", "malloc", "free"},
                           required=["get_next_line"])
         if bonus_objects:

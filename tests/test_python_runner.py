@@ -455,6 +455,19 @@ class IntegrationTests(unittest.TestCase):
             self.assertNotIn("nothing changed", changed.stdout)
             self.assertEqual(changed.returncode, 1, changed.stdout + changed.stderr)
 
+    def test_a_main_in_the_library_still_runs_but_fails_the_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.libft_fixture(directory)
+            source = directory / "ft_strlen.c"
+            source.write_text(source.read_text() + "int main(void) { return 0; }\n")
+            result = self.invoke("libft", directory, "--no-norm", "--no-cache", "--no-valgrind", "--no-sanitize",
+                                 "-f", "strlen", "--lang", "en", "--no-color")
+            self.assertIn("5/5", result.stdout, result.stdout + result.stderr)   # tests ran
+            self.assertIn("No main()", result.stdout)
+            self.assertIn("main() defined in ft_strlen.o", result.stdout)
+            self.assertEqual(result.returncode, 1)
+
     def test_subject_checks_preserve_failures(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
@@ -549,7 +562,8 @@ class IntegrationTests(unittest.TestCase):
             (directory / "get_next_line.h").write_text("char *get_next_line(int fd);\n")
             (directory / "get_next_line.c").write_text(
                 "char *get_next_line(int fd) { (void)fd; return 0; }\n"
-                "#if BUFFER_SIZE == 1\nint main(void) { return 0; }\n#endif\n")
+                # a symbol the tester defines too (a main() is renamed, so it no longer clashes)
+                "#if BUFFER_SIZE == 1\nint gnl_file(void) { return 0; }\n#endif\n")
             (directory / "get_next_line_utils.c").touch()
             result = self.invoke("gnl", directory, "--no-checks", "-p", "1", "-f", "1,42", "--lang", "en")
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
