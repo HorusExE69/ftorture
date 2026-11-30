@@ -13,7 +13,7 @@ Chaque page existe en anglais (`en/`) et en français (`fr/`).
 | [ft_printf](en/ft_printf.md) | [ft_printf](fr/ft_printf.md) | mandatory, bonus, arguments read as an int |
 | [get_next_line](en/get_next_line.md) | [get_next_line](fr/get_next_line.md) | every BUFFER_SIZE, the Bible, your own files (`--file`) |
 | [push_swap](en/push_swap.md) | [push_swap](fr/push_swap.md) | the 4 strategies, `--bench`, thresholds, official checker, bonus |
-| [Python modules](en/python-modules.md) | [Modules Python](fr/python-modules.md) | py00, py01, py02: mypy --strict and annotations |
+| [Python modules](en/python-modules.md) | [Modules Python](fr/python-modules.md) | py00 to py03: mypy --strict and annotations |
 | [Checks](en/checks.md) | [Vérifications](fr/checks.md) | files, Makefile, norminette, includes, symbols, prototypes |
 | [Understanding failures](en/failures.md) | [Comprendre les erreurs](fr/failures.md) | `-v`, `--repro`, crashes vs the libc, legend |
 | [Valgrind](en/valgrind.md) | [Valgrind](fr/valgrind.md) | memcheck: invalid reads/writes, uninitialised values |

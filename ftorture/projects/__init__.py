@@ -9,8 +9,9 @@ from .push_swap import PROJECT as PUSH_SWAP
 from .py00 import PROJECT as PY00
 from .py01 import PROJECT as PY01
 from .py02 import PROJECT as PY02
+from .py03 import PROJECT as PY03
 
-PROJECTS: tuple[Project, ...] = (LIBFT, PRINTF, GNL, PUSH_SWAP, PY00, PY01, PY02)
+PROJECTS: tuple[Project, ...] = (LIBFT, PRINTF, GNL, PUSH_SWAP, PY00, PY01, PY02, PY03)
 
 
 def find(name: str) -> Project | None:

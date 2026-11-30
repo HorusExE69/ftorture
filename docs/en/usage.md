@@ -42,6 +42,7 @@ torture ps -f errors,perf500 -v      # a few push_swap suites, every detail
 torture py00 ~/python-module-00 -v   # python-module-00 (Growing Code)
 torture py01 ~/python-module-01 -c   # python-module-01 (Code Cultivation), chill mode
 torture py02 ~/python-module-02      # python-module-02 (Garden Guardian)
+torture py03 ~/python-module-03      # python-module-03 (Data Quest)
 ```
 
 | Option | Effect |

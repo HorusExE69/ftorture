@@ -17,6 +17,7 @@ qu'il fuit et ce qu'il lit en dehors de sa mémoire.
 | **py00** (`python-module-00`) | v3.0 | *Growing Code* : `ex0`–`ex7`, I/O, récursion, typage, `flake8`, `mypy --strict`, vérifs AST |
 | **py01** (`python-module-01`) | v3.2 | *Code Cultivation* : `ex0`–`ex6`, POO, encapsulation, héritage, `flake8`, `mypy --strict`, vérifs AST |
 | **py02** (`python-module-02`) | v3.0 | *Garden Guardian* : `ex0`–`ex4`, exceptions (`try`/`except`/`finally`, `raise`, exceptions perso), `flake8`, `mypy --strict`, vérifs AST |
+| **py03** (`python-module-03`) | v3.1 | *Data Quest* : `ex0`–`ex6`, collections (`sys.argv`, listes, tuples, sets, dicts, générateurs, compréhensions), `flake8`, `mypy --strict`, vérifs AST |
 
 Inspiré de [Caesarovich/zft](https://github.com/Caesarovich/zft) : moteur C et
 orchestration Python modulaire. Dépendances : **Linux**, **Python 3.10+**, `cc`,
@@ -61,7 +62,7 @@ Tout est dans [`docs/`](docs/README.md) (en français et en anglais).
 | [ft_printf](docs/fr/ft_printf.md) | obligatoire, bonus, arguments lus comme un int |
 | [get_next_line](docs/fr/get_next_line.md) | tous les BUFFER_SIZE, la Bible, tes fichiers (`--file`) |
 | [push_swap](docs/fr/push_swap.md) | les 4 stratégies, `--bench`, seuils, checker officiel, bonus |
-| [Modules Python](docs/fr/python-modules.md) | py00, py01, py02 : mypy --strict et annotations |
+| [Modules Python](docs/fr/python-modules.md) | py00 à py03 : mypy --strict et annotations |
 
 **Vérifications et résultats**
 

@@ -493,3 +493,79 @@ class Py02Tests(unittest.TestCase):
                     "def garden_operations(operation_number: int) -> None:", "def garden_operations(operation_number):")
                 root = self.copy(tmp, **{"ex2__ft_different_errors.py": untyped})
                 self.assertEqual(main(["py02", str(root), "-f", "ex0", "--no-color", "--no-cache"]), 1)
+
+
+PY03 = Path(__file__).resolve().parent / "fixtures" / "py03"
+
+
+class Py03Tests(unittest.TestCase):
+    """python-module-03 (Data Quest v3.1): a correct solution passes, each
+    collection mistake is caught."""
+
+    def copy(self, tmp: str, **changes: str) -> Path:
+        import shutil
+        root = Path(tmp) / "m03"
+        shutil.copytree(PY03, root)
+        for rel, content in changes.items():
+            (root / rel.replace("__", "/")).write_text(content, encoding="utf-8")
+        return root
+
+    def test_registry_and_detection(self):
+        self.assertEqual(find("py03").key, "py03")
+        self.assertEqual(find("python-module-03").key, "py03")
+        self.assertEqual(detect(PY03).key, "py03")
+
+    def test_good_submission_passes(self):
+        with tempfile.TemporaryDirectory(prefix="py03 good ") as tmp:
+            root = self.copy(tmp)
+            self.assertEqual(main(["py03", str(root), "--lang", "en", "--no-color", "--no-cache"]), 0)
+            self.assertEqual(list(root.rglob("__pycache__")), [])
+
+    def test_each_subject_mistake_is_caught(self):
+        def mutate(rel: str, old: str, new: str) -> dict[str, str]:
+            text = (PY03 / rel).read_text()
+            self.assertIn(old, text)
+            return {rel.replace("/", "__"): text.replace(old, new)}
+        cases = {
+            # the program name printed again as an argument
+            "ex0": mutate("ex0/ft_command_quest.py", "arguments = sys.argv[1:]", "arguments = sys.argv"),
+            "ex1": mutate("ex1/ft_score_analytics.py", "{max(scores) - min(scores)}", "{max(scores)}"),
+            # a list instead of a tuple
+            "ex2": mutate("ex2/ft_coordinate_system.py", "return (first, second, third)",
+                          "return [first, second, third]  # type: ignore"),
+            # a list instead of a set
+            "ex3": mutate("ex3/ft_achievement_tracker.py", "return set(random.sample(ACHIEVEMENTS, count))",
+                          "return random.sample(ACHIEVEMENTS, count)  # type: ignore"),
+            # a tie must keep the first item of the command line
+            "ex4": mutate("ex4/ft_inventory_system.py", "inventory[name] > inventory[most]",
+                          "inventory[name] >= inventory[most]"),
+            "ex5": mutate("ex5/ft_data_stream.py", "range(1000)", "range(999)"),
+            # the score dict must use the capitalized names
+            "ex6": mutate("ex6/ft_data_alchemist.py", "for name in capitalized}", "for name in players}"),
+        }
+        for exercise, change in cases.items():
+            with self.subTest(exercise=exercise), tempfile.TemporaryDirectory() as tmp:
+                root = self.copy(tmp, **change)
+                self.assertEqual(main(["py03", str(root), "-f", exercise, "--no-checks", "--no-color",
+                                       "--no-cache"]), 1)
+
+    def test_rejected_valid_line_is_reported_not_a_timeout(self):
+        from ftorture.projects.py03 import SUITES
+        from ftorture.runtime import Context, Options
+        bad = (PY03 / "ex2/ft_coordinate_system.py").read_text().replace(
+            "first = float(x)", "first = float(x) if x.isdigit() else float('x')")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.copy(tmp, **{"ex2__ft_coordinate_system.py": bad})
+            ctx = Context(Path(__file__).resolve().parents[1], "py03", Options(directory=root, lang="en"))
+            case = next(c for c in SUITES[2].cases if c.name_en == "subject session")
+            outcome = case.runner(ctx, root, 5)
+            self.assertFalse(outcome.ok)
+            self.assertFalse(outcome.timed_out)
+            self.assertIn("valid line was rejected", outcome.detail)
+
+    def test_unauthorized_builtin_fails_the_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            text = (PY03 / "ex0/ft_command_quest.py").read_text().replace(
+                "for argument in arguments:", "for argument in list(map(str, arguments)):")
+            root = self.copy(tmp, **{"ex0__ft_command_quest.py": text})
+            self.assertEqual(main(["py03", str(root), "-f", "ex0", "--no-color", "--no-cache"]), 1)
