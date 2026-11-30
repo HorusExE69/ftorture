@@ -104,9 +104,10 @@ def parser(lang: str) -> argparse.ArgumentParser:
         "fastest run: only the tests (= --no-checks --no-norm --no-valgrind --no-sanitize)",
         "run le plus rapide : seulement les tests (= --no-checks --no-norm --no-valgrind --no-sanitize)"))
     result.add_argument("-k", "--checks-only", action="store_true", help=t(
-        "only the subject checks (files, Makefile, norm, includes, symbols, prototypes, flake8/mypy...), "
-        "no behaviour test", "seulement les vérifications du sujet (fichiers, Makefile, norme, includes, symboles, "
-        "prototypes, flake8/mypy...), aucun test de comportement"))
+        "everything but the code logic: subject checks + valgrind + sanitizers, no behaviour verdict "
+        "(add --no-checks for valgrind + sanitizers alone)",
+        "tout sauf la logique du code : vérifications du sujet + valgrind + sanitizers, aucun verdict de test "
+        "(ajoute --no-checks pour valgrind + sanitizers seuls)"))
     result.add_argument("--no-checks", action="store_true", help=t("skip subject checks", "ignorer les vérifications du sujet"))
     result.add_argument("--no-norm", action="store_true", help=t("skip norminette (or flake8/mypy)", "ignorer norminette (ou flake8/mypy)"))
     result.add_argument("--no-sanitize", action="store_true", help=t(
@@ -254,8 +255,8 @@ def _execute(ctx: Context, project: Project) -> int:
             if ctx.options.repro:
                 from .repro import run as run_repro
                 return run_repro(ctx, project)
-            if ctx.options.checks_only:
-                # -k: the subject checks and their verdict, no behaviour test
+            if ctx.options.checks_only and not hasattr(project, "prestart"):
+                # -k without valgrind / sanitizers (Python): the subject checks alone
                 if project.custom:
                     raise RunnerError(ctx.message("-k: custom suites have no subject checks.",
                                                   "-k : les suites perso n'ont pas de vérifications du sujet."))
@@ -266,6 +267,12 @@ def _execute(ctx: Context, project: Project) -> int:
                 status = ctx.renderer.finish(item_en="checks", item_fr="vérifications", checks_only=True)
                 completed = True
                 return status
+            if ctx.options.checks_only:
+                # -k: the tests run silently, for valgrind and the sanitizers
+                # (an error the normal pass also has is compensated there)
+                ctx.renderer.add_note(ctx.message(
+                    "-k: behaviour tests run silently for valgrind / sanitizers, not counted.",
+                    "-k : tests de comportement lancés en silence pour valgrind / sanitizers, non comptés."))
             # valgrind and the sanitizers start now, during the checks and tests
             if hasattr(project, "prestart"):
                 project.prestart(ctx)
@@ -311,8 +318,10 @@ def main(argv: list[str] | None = None) -> int:
         if not directory.is_dir():
             raise RunnerError(f"{directory}: " + text(lang, "directory not found", "dossier introuvable"))
         speed = args.speed_mode     # -q: only the tests, nothing that slows them down
-        if args.checks_only and (speed or args.no_checks):
-            cli.error("-k/--checks-only cannot be combined with -q/--speed-mode or --no-checks")
+        if args.checks_only and (speed or args.efficiency or args.efficiency_target is not None):
+            cli.error("-k/--checks-only cannot be combined with -q/--speed-mode or -e")
+        if args.checks_only and args.no_checks and args.no_valgrind and args.no_sanitize:
+            cli.error("-k/--checks-only: nothing left to run")
         options = Options(directory=directory, lang=lang, checks=not (args.no_checks or speed), chill=args.chill,
                           norm=not (args.no_norm or speed), speculative=args.speculative, verbose=args.verbose,
                           efficiency=args.efficiency or args.efficiency_target is not None,
@@ -321,8 +330,8 @@ def main(argv: list[str] | None = None) -> int:
                           no_color=args.no_color, ignore_hidden=args.no_hidden,
                           files=tuple(item for value in args.files for item in value.split(",") if item.strip()),
                           checker=args.checker,
-                          sanitize=not (args.no_sanitize or speed or args.checks_only),
-                          valgrind=not (args.no_valgrind or speed or args.checks_only), speed=speed,
+                          sanitize=not (args.no_sanitize or speed),
+                          valgrind=not (args.no_valgrind or speed), speed=speed,
                           checks_only=args.checks_only,
                           reuse=not args.no_cache,
                           repro=args.repro, gdb=args.gdb)

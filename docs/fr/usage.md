@@ -59,7 +59,7 @@ torture py02 ~/python-module-02      # python-module-02 (Garden Guardian)
 | `-p`, `--part N` | libft : 1, 2 ou 3 · printf / gnl / push_swap : 1 (obligatoire) ou 2 (bonus) |
 | `--file F\|TAILLE` | gnl : ne teste que ton fichier (comparé ligne à ligne à son contenu), ou un fichier généré de cette taille (`64k`, `2M`, 256M max) ; répétable, séparé par des virgules |
 | `-q`, `--speed-mode` | run le plus rapide, les tests seuls : comme `--no-checks --no-norm --no-valgrind --no-sanitize` (pendant que tu corriges un bug, puis un run complet sans) |
-| `-k`, `--checks-only` | l'inverse de `-q` : seulement les vérifications du sujet (fichiers, Makefile, relink, norminette, includes, symboles, prototypes, flake8 / mypy, valgrind de push_swap), aucun test de comportement, donc ni valgrind ni sanitizers sur les tests ; incompatible avec `-q` et `--no-checks` |
+| `-k`, `--checks-only` | l'inverse de `-q` : tout sauf la logique du code. Les vérifications du sujet (fichiers, Makefile, relink, norminette, includes, symboles, prototypes, flake8 / mypy) plus valgrind et les sanitizers ; les tests de comportement tournent en silence (les passes mémoire ont besoin de leurs verdicts, par ex. pour accepter un overflow qui s'annule) et ne sont ni affichés ni comptés. `-k --no-checks` : valgrind + sanitizers seuls. Incompatible avec `-q` et `-e` |
 | `-c`, `--chill` | passe les vérifications style/hygiène KO (norminette, flake8/mypy, fichiers en trop, README, includes, hygiène Makefile) en avertissements (▲) |
 | `--no-checks` | saute Makefile / norme / nm / prototypes / vérifs AST Python |
 | `--no-norm` | saute norminette (C) ou flake8 / mypy (Python) |

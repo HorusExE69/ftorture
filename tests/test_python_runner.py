@@ -310,10 +310,12 @@ class RunnerTests(unittest.TestCase):
                                     capture_output=True)
             self.assertEqual(result.returncode, 2)
 
-    def test_checks_only_turns_off_the_tests_and_their_passes(self):
+    def test_checks_only_keeps_checks_and_memory_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
-            # checks + norm on, valgrind / sanitizers off, not speed, checks_only
-            self.assertEqual(main_options(Path(tmp), "-k"), (True, True, False, False, False, True))
+            # checks + norm + valgrind + sanitizers on, not speed, checks_only
+            self.assertEqual(main_options(Path(tmp), "-k"), (True, True, True, True, False, True))
+            # -k --no-checks: valgrind + sanitizers alone
+            self.assertEqual(main_options(Path(tmp), "-k", "--no-checks"), (False, True, True, True, False, True))
 
     def test_speed_mode_turns_off_every_slow_pass(self):
         for flag in ("-q", "--speed-mode"):
@@ -502,14 +504,17 @@ class IntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             self.libft_fixture(directory)
-            result = self.invoke("libft", directory, "-k", "--no-norm", "--no-cache", "--lang", "en", "--no-color")
-            self.assertIn("Checks only (-k)", result.stdout, result.stdout + result.stderr)
+            result = self.invoke("libft", directory, "-k", "--no-norm", "--no-cache", "--no-valgrind",
+                                 "--lang", "en", "--no-color")
+            self.assertIn("-k: behaviour tests run silently", result.stdout, result.stdout + result.stderr)
             self.assertIn("CHECKS", result.stdout)
+            self.assertIn("SANITIZERS", result.stdout.upper())
             self.assertNotIn("TESTS ", result.stdout)
+            self.assertNotIn("Legend", result.stdout)
             self.assertNotIn("ft_strlen  ", result.stdout)        # no suite line
             self.assertRegex(result.stdout, r"\d+/\d+ checks OK")
-            clash = self.invoke("libft", directory, "-k", "-q")
-            self.assertEqual(clash.returncode, 2)
+            for clash in (("-k", "-q"), ("-k", "-e"), ("-k", "--no-checks", "--no-valgrind", "--no-sanitize")):
+                self.assertEqual(self.invoke("libft", directory, *clash).returncode, 2, clash)
 
     def test_subject_checks_preserve_failures(self):
         with tempfile.TemporaryDirectory() as tmp:

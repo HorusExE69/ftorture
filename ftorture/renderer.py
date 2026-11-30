@@ -39,6 +39,9 @@ class Renderer:
         self.seen_parts: set[tuple[int, str]] = set()
         self.parts: dict[int, PartStats] = {}
         self.notes: list[str] = []
+        # -k: the tests still run (valgrind / the sanitizers need their
+        # verdicts) but nothing of them is shown or counted
+        self.mute_tests = bool(getattr(options, "checks_only", False))
 
         # Aggregated check counters
         self.checks_ok = 0
@@ -172,7 +175,7 @@ class Renderer:
         flush_protos()
 
     def render_legend(self, *, c_mode: bool = True) -> None:
-        if self.legend_shown:
+        if self.legend_shown or self.mute_tests:
             return
         self.legend_shown = True
         term = self.terminal
@@ -199,6 +202,8 @@ class Renderer:
             )
 
     def render_part(self, part: int, title: str, short_name: str) -> None:
+        if self.mute_tests:
+            return
         if part not in self.parts:
             self.parts[part] = PartStats(part, short_name)
         key = (part, title)
@@ -300,6 +305,12 @@ class Renderer:
         kind = event.get("type")
         term = self.terminal
         amber, cyan, grey = self._amber(), self._cyan(), self._grey()
+        if self.mute_tests:
+            if kind == "suite_start":
+                self._cur_suite = str(event.get("key", ""))
+            elif kind == "test":
+                self.results[(self._cur_suite, int(event.get("index", 0)))] = int(event["res"])
+            return
 
         if kind == "part":
             self.render_legend(c_mode=True)
@@ -421,6 +432,8 @@ class Renderer:
                      missing_msg: str = "", label_width: int = 30,
                      eff: dict | None = None) -> None:
         """Record & render one Python/push_swap/custom suite."""
+        if self.mute_tests:
+            return
         term = self.terminal
         amber, grey = self._amber(), self._grey()
         ps = self.parts.setdefault(part, PartStats(part, short_name))
@@ -585,6 +598,8 @@ class Renderer:
                include_checks: bool = True, extra_failed: bool = False, checks_only: bool = False) -> int:
         term = self.terminal
         amber, cyan = self._amber(), self._cyan()
+        if self.options.checks_only:     # -k: checks and memory passes only
+            checks_only, item_en, item_fr = True, "checks", "vérifications"
 
         stats: list[str] = []
         fok = fall = 0

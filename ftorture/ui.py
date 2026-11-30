@@ -429,7 +429,8 @@ def run_header(project, options: Options) -> None:
     if options.chill:
         mode += terminal.t(" · chill (-c): hygiene KOs -> ▲", " · chill (-c) : hygiène KO -> ▲")
     if options.checks_only:
-        mode += terminal.t(" · checks only (-k): no behaviour test", " · vérifications seules (-k) : aucun test")
+        mode += terminal.t(" · -k: checks + valgrind + sanitizers, no behaviour verdict",
+                           " · -k : vérifications + valgrind + sanitizers, aucun verdict de test")
     if options.speed:
         mode += terminal.t(" · speed (-q): tests only, no checks / valgrind / sanitizers",
                            " · speed (-q) : tests seuls, sans vérifications / valgrind / sanitizers")
