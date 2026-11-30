@@ -55,6 +55,7 @@ torture py02 ~/python-module-02      # python-module-02 (Garden Guardian)
 | `-f`, `--func LIST` | libft: `ft_split,itoa` · printf: `%d,%s,flag -,précision .` · gnl: any BUFFER_SIZEs, `1,42,77,100k,def` · push_swap: `errors,simple,bench,perf100,checker…` · python: `ex0,ex7,ft_plot_area` |
 | `-p`, `--part N` | libft: 1, 2 or 3 · printf / gnl / push_swap: 1 (mandatory) or 2 (bonus) |
 | `--file F\|SIZE` | gnl: test only your file (compared line by line with its content), or a generated file of that size (`64k`, `2M`, 256M max); repeatable, comma-separated |
+| `-q`, `--speed-mode` | fastest run, the tests only: same as `--no-checks --no-norm --no-valgrind --no-sanitize` (use it while fixing a bug, then run once without it) |
 | `-c`, `--chill` | downgrade style/hygiene check KOs (norminette, flake8/mypy, extra files, README, includes, Makefile hygiene) to warnings (▲) |
 | `--no-checks` | skip Makefile / norm / nm / prototype / Python AST checks |
 | `--no-norm` | skip norminette (C) or flake8 / mypy (Python) |

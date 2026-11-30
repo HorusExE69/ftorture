@@ -100,6 +100,9 @@ def parser(lang: str) -> argparse.ArgumentParser:
     result.add_argument("-c", "--chill", action="store_true", help=t(
         "downgrade style/hygiene check KOs to warnings",
         "passer les vérifications style/hygiène KO en avertissements"))
+    result.add_argument("-q", "--speed-mode", action="store_true", help=t(
+        "fastest run: only the tests (= --no-checks --no-norm --no-valgrind --no-sanitize)",
+        "run le plus rapide : seulement les tests (= --no-checks --no-norm --no-valgrind --no-sanitize)"))
     result.add_argument("--no-checks", action="store_true", help=t("skip subject checks", "ignorer les vérifications du sujet"))
     result.add_argument("--no-norm", action="store_true", help=t("skip norminette (or flake8/mypy)", "ignorer norminette (ou flake8/mypy)"))
     result.add_argument("--no-sanitize", action="store_true", help=t(
@@ -291,16 +294,17 @@ def main(argv: list[str] | None = None) -> int:
             directory = Path(args.target or ".").expanduser().resolve()
         if not directory.is_dir():
             raise RunnerError(f"{directory}: " + text(lang, "directory not found", "dossier introuvable"))
-        options = Options(directory=directory, lang=lang, checks=not args.no_checks, chill=args.chill,
-                          norm=not args.no_norm, speculative=args.speculative, verbose=args.verbose,
+        speed = args.speed_mode     # -q: only the tests, nothing that slows them down
+        options = Options(directory=directory, lang=lang, checks=not (args.no_checks or speed), chill=args.chill,
+                          norm=not (args.no_norm or speed), speculative=args.speculative, verbose=args.verbose,
                           efficiency=args.efficiency or args.efficiency_target is not None,
                           efficiency_target=50 if args.efficiency_target is None else args.efficiency_target,
                           seed=args.seed, part=args.part, functions=args.func, timeout=args.timeout,
                           no_color=args.no_color, ignore_hidden=args.no_hidden,
                           files=tuple(item for value in args.files for item in value.split(",") if item.strip()),
                           checker=args.checker,
-                          sanitize=not args.no_sanitize,
-                          valgrind=not args.no_valgrind,
+                          sanitize=not (args.no_sanitize or speed),
+                          valgrind=not (args.no_valgrind or speed), speed=speed,
                           reuse=not args.no_cache,
                           repro=args.repro, gdb=args.gdb)
         if args.gdb and not args.repro:

@@ -48,6 +48,21 @@ installer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(installer)
 
 
+def main_options(directory: Path, *flags: str):
+    """(checks, norm, valgrind, sanitize, speed) the CLI would run with."""
+    from ftorture import cli
+    seen = {}
+
+    def fake_execute(ctx, project):
+        o = ctx.options
+        seen["options"] = (o.checks, o.norm, o.valgrind, o.sanitize, o.speed)
+        return 0
+    (directory / "libft.h").touch()
+    with patch.object(cli, "execute", fake_execute):
+        cli.main(["libft", str(directory), *flags])
+    return seen["options"]
+
+
 class InstallerTests(unittest.TestCase):
     def test_python_only_installed_command_works_outside_checkout(self):
         self.assertFalse((ROOT / "torture.sh").exists())
@@ -293,6 +308,15 @@ class RunnerTests(unittest.TestCase):
             result = subprocess.run([sys.executable, str(ROOT / "torture.py"), *arguments],
                                     capture_output=True)
             self.assertEqual(result.returncode, 2)
+
+    def test_speed_mode_turns_off_every_slow_pass(self):
+        for flag in ("-q", "--speed-mode"):
+            args = parser("en").parse_intermixed_args(["libft", "/tmp", flag])
+            self.assertTrue(args.speed_mode)
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.assertEqual(main_options(directory, "-q"), (False, False, False, False, True))
+            self.assertEqual(main_options(directory), (True, True, True, True, False))
 
     def test_efficiency_cli_parsing_and_engine_args(self):
         cli = parser("en")

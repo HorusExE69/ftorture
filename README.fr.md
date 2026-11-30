@@ -35,6 +35,7 @@ torture                          # menu interactif
 torture libft ~/libft            # un projet, toutes les vérifications et tous les tests
 torture ~/get_next_line -f 1,42  # projet détecté tout seul, seulement ces BUFFER_SIZE
 torture printf ~/ft_printf -v    # le détail de chaque erreur
+torture libft ~/libft -q          # rapide : les tests seuls (sans vérifs, valgrind, sanitizers)
 ```
 
 Installation en détail : [docs/fr/installation.md](docs/fr/installation.md) · toutes

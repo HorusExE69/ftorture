@@ -27,6 +27,7 @@ class Options:
     lang: str = "en"
     checks: bool = True
     chill: bool = False
+    speed: bool = False             # -q / --speed-mode: tests only (checks, norm, valgrind, sanitizers off)
     norm: bool = True
     speculative: bool = False
     verbose: bool = False

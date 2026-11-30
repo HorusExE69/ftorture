@@ -428,6 +428,9 @@ def run_header(project, options: Options) -> None:
         "normal: ▲ are warnings (-s to count them)", "normal : ▲ = avertissements (-s pour les compter)")
     if options.chill:
         mode += terminal.t(" · chill (-c): hygiene KOs -> ▲", " · chill (-c) : hygiène KO -> ▲")
+    if options.speed:
+        mode += terminal.t(" · speed (-q): tests only, no checks / valgrind / sanitizers",
+                           " · speed (-q) : tests seuls, sans vérifications / valgrind / sanitizers")
     for label, value in ((terminal.t("project", "projet"), project.name),
                          (terminal.t("path", "chemin"), options.directory), ("mode  ", mode), ("seed  ", options.seed)):
         terminal.write(f"   {terminal.dark}{label}{terminal.reset} {value}\n")
