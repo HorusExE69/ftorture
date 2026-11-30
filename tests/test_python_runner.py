@@ -56,11 +56,12 @@ def main_options(directory: Path, *flags: str):
     def fake_execute(ctx, project):
         o = ctx.options
         seen["options"] = (o.checks, o.norm, o.valgrind, o.sanitize, o.speed)
+        seen["checks_only"] = o.checks_only
         return 0
     (directory / "libft.h").touch()
     with patch.object(cli, "execute", fake_execute):
         cli.main(["libft", str(directory), *flags])
-    return seen["options"]
+    return seen["options"] if "-k" not in flags else (*seen["options"], seen["checks_only"])
 
 
 class InstallerTests(unittest.TestCase):
@@ -309,6 +310,11 @@ class RunnerTests(unittest.TestCase):
                                     capture_output=True)
             self.assertEqual(result.returncode, 2)
 
+    def test_checks_only_turns_off_the_tests_and_their_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # checks + norm on, valgrind / sanitizers off, not speed, checks_only
+            self.assertEqual(main_options(Path(tmp), "-k"), (True, True, False, False, False, True))
+
     def test_speed_mode_turns_off_every_slow_pass(self):
         for flag in ("-q", "--speed-mode"):
             args = parser("en").parse_intermixed_args(["libft", "/tmp", flag])
@@ -491,6 +497,19 @@ class IntegrationTests(unittest.TestCase):
             self.assertIn("No main()", result.stdout)
             self.assertIn("main() defined in ft_strlen.o", result.stdout)
             self.assertEqual(result.returncode, 1)
+
+    def test_checks_only_runs_no_test(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.libft_fixture(directory)
+            result = self.invoke("libft", directory, "-k", "--no-norm", "--no-cache", "--lang", "en", "--no-color")
+            self.assertIn("Checks only (-k)", result.stdout, result.stdout + result.stderr)
+            self.assertIn("CHECKS", result.stdout)
+            self.assertNotIn("TESTS ", result.stdout)
+            self.assertNotIn("ft_strlen  ", result.stdout)        # no suite line
+            self.assertRegex(result.stdout, r"\d+/\d+ checks OK")
+            clash = self.invoke("libft", directory, "-k", "-q")
+            self.assertEqual(clash.returncode, 2)
 
     def test_subject_checks_preserve_failures(self):
         with tempfile.TemporaryDirectory() as tmp:

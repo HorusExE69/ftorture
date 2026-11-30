@@ -582,7 +582,7 @@ class Renderer:
         return lines
 
     def finish(self, *, item_en: str = "functions", item_fr: str = "fonctions",
-               include_checks: bool = True, extra_failed: bool = False) -> int:
+               include_checks: bool = True, extra_failed: bool = False, checks_only: bool = False) -> int:
         term = self.terminal
         amber, cyan = self._amber(), self._cyan()
 
@@ -600,13 +600,14 @@ class Renderer:
         if stats:
             stats.append("")
 
-        stats.append(
-            f"{term.dark}TESTS {term.reset} "
-            f"{term.ph}{self.total_pass} ✔{term.reset}  "
-            f"{term.red if self.total_fail else term.dark}{self.total_fail} ✘{term.reset}  "
-            f"{amber if self.total_spec else term.dark}{self.total_spec} ▲{term.reset}  "
-            f"{term.dark}/ {self.total_tests}{term.reset}"
-        )
+        if not checks_only:     # -k: no test ran, no TESTS line
+            stats.append(
+                f"{term.dark}TESTS {term.reset} "
+                f"{term.ph}{self.total_pass} ✔{term.reset}  "
+                f"{term.red if self.total_fail else term.dark}{self.total_fail} ✘{term.reset}  "
+                f"{amber if self.total_spec else term.dark}{self.total_spec} ▲{term.reset}  "
+                f"{term.dark}/ {self.total_tests}{term.reset}"
+            )
         if self.total_crash_eq:
             stats.append(
                 f"{cyan}       "
@@ -640,6 +641,9 @@ class Renderer:
         bad_tests = self.total_fail + self.total_missing + (self.total_spec if self.options.speculative else 0)
         bad = bad_checks + bad_tests + (1 if extra_failed and not bad_tests else 0)
 
+        if checks_only:     # -k: count the checks, not test suites
+            fok = self.checks_ok + self.checks_warn
+            fall = self.checks_ok + self.checks_warn + self.checks_ko
         headline = (
             self.t(f"{fok}/{fall} perfect {item_en} · no errors",
                    f"{fok}/{fall} {item_fr} parfaites · aucune erreur")

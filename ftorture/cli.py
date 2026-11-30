@@ -103,6 +103,10 @@ def parser(lang: str) -> argparse.ArgumentParser:
     result.add_argument("-q", "--speed-mode", action="store_true", help=t(
         "fastest run: only the tests (= --no-checks --no-norm --no-valgrind --no-sanitize)",
         "run le plus rapide : seulement les tests (= --no-checks --no-norm --no-valgrind --no-sanitize)"))
+    result.add_argument("-k", "--checks-only", action="store_true", help=t(
+        "only the subject checks (files, Makefile, norm, includes, symbols, prototypes, flake8/mypy...), "
+        "no behaviour test", "seulement les vérifications du sujet (fichiers, Makefile, norme, includes, symboles, "
+        "prototypes, flake8/mypy...), aucun test de comportement"))
     result.add_argument("--no-checks", action="store_true", help=t("skip subject checks", "ignorer les vérifications du sujet"))
     result.add_argument("--no-norm", action="store_true", help=t("skip norminette (or flake8/mypy)", "ignorer norminette (ou flake8/mypy)"))
     result.add_argument("--no-sanitize", action="store_true", help=t(
@@ -250,6 +254,18 @@ def _execute(ctx: Context, project: Project) -> int:
             if ctx.options.repro:
                 from .repro import run as run_repro
                 return run_repro(ctx, project)
+            if ctx.options.checks_only:
+                # -k: the subject checks and their verdict, no behaviour test
+                if project.custom:
+                    raise RunnerError(ctx.message("-k: custom suites have no subject checks.",
+                                                  "-k : les suites perso n'ont pas de vérifications du sujet."))
+                project.checks(ctx)
+                ctx.renderer.render_checks(ctx.checks_file)
+                ctx.renderer.add_note(ctx.message("Checks only (-k): no behaviour test was run.",
+                                                  "Vérifications seules (-k) : aucun test de comportement."))
+                status = ctx.renderer.finish(item_en="checks", item_fr="vérifications", checks_only=True)
+                completed = True
+                return status
             # valgrind and the sanitizers start now, during the checks and tests
             if hasattr(project, "prestart"):
                 project.prestart(ctx)
@@ -295,6 +311,8 @@ def main(argv: list[str] | None = None) -> int:
         if not directory.is_dir():
             raise RunnerError(f"{directory}: " + text(lang, "directory not found", "dossier introuvable"))
         speed = args.speed_mode     # -q: only the tests, nothing that slows them down
+        if args.checks_only and (speed or args.no_checks):
+            cli.error("-k/--checks-only cannot be combined with -q/--speed-mode or --no-checks")
         options = Options(directory=directory, lang=lang, checks=not (args.no_checks or speed), chill=args.chill,
                           norm=not (args.no_norm or speed), speculative=args.speculative, verbose=args.verbose,
                           efficiency=args.efficiency or args.efficiency_target is not None,
@@ -303,8 +321,9 @@ def main(argv: list[str] | None = None) -> int:
                           no_color=args.no_color, ignore_hidden=args.no_hidden,
                           files=tuple(item for value in args.files for item in value.split(",") if item.strip()),
                           checker=args.checker,
-                          sanitize=not (args.no_sanitize or speed),
-                          valgrind=not (args.no_valgrind or speed), speed=speed,
+                          sanitize=not (args.no_sanitize or speed or args.checks_only),
+                          valgrind=not (args.no_valgrind or speed or args.checks_only), speed=speed,
+                          checks_only=args.checks_only,
                           reuse=not args.no_cache,
                           repro=args.repro, gdb=args.gdb)
         if args.gdb and not args.repro:

@@ -28,6 +28,7 @@ class Options:
     checks: bool = True
     chill: bool = False
     speed: bool = False             # -q / --speed-mode: tests only (checks, norm, valgrind, sanitizers off)
+    checks_only: bool = False       # -k / --checks-only: subject checks only, no behaviour test
     norm: bool = True
     speculative: bool = False
     verbose: bool = False
