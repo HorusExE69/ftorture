@@ -38,6 +38,7 @@ torture ~/get_next_line -f 1,42  # projet détecté tout seul, seulement ces BUF
 torture printf ~/ft_printf -v    # le détail de chaque erreur
 torture libft ~/libft -q          # rapide : les tests seuls (sans vérifs, valgrind, sanitizers)
 torture libft ~/libft -k          # l'inverse : tout sauf la logique du code (vérifs, norme, valgrind, sanitizers)
+torture --update                 # mettre à jour ftorture depuis GitHub, depuis n'importe quel dossier
 ```
 
 Installation en détail : [docs/fr/installation.md](docs/fr/installation.md) · toutes

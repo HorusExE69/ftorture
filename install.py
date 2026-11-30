@@ -194,7 +194,7 @@ def main() -> int:
         print(f"Installed {target}")
         if shutil.which("torture") != str(target):
             print("Add ~/.local/bin to PATH if needed. Remove any old torture alias from your shell config.")
-        print("Update from the original repository: python3 install.py --update")
+        print("Update from the original repository: torture --update")
         return 0
     except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
         print(f"install: {exc}", file=sys.stderr)

@@ -38,6 +38,7 @@ torture ~/get_next_line -f 1,42  # detected automatically, only these BUFFER_SIZ
 torture printf ~/ft_printf -v    # every failure in detail
 torture libft ~/libft -q          # quick: the tests only (no checks, valgrind, sanitizers)
 torture libft ~/libft -k          # the opposite: everything but the code logic (checks, norm, valgrind, sanitizers)
+torture --update                 # update ftorture from GitHub, from any folder
 ```
 
 Installation details: [docs/en/installation.md](docs/en/installation.md) · every

@@ -73,6 +73,7 @@ torture py03 ~/python-module-03      # python-module-03 (Data Quest)
 | `--no-color` | sans couleurs |
 | `--lang en\|fr` | choisir la langue de sortie |
 | `--list-projects` | lister les projets et versions de sujet |
+| `--update` | mettre à jour ftorture depuis GitHub, depuis n'importe quel dossier (= `python3 install.py --update` dans le dossier : avance rapide d'un `main` propre, puis réinstallation) |
 | `--custom-tests-dir DIR` | remplacer le dossier par défaut des tests personnalisés |
 
 Après installation, utilise `torture` depuis ton projet ou tout autre dossier ;

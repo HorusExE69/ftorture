@@ -40,7 +40,7 @@ torture py01 /path/to/python-module-01 -c -v
 - `-c` / `--chill` downgrades soft style/hygiene check KOs (extra files, README, norminette, unused/duplicate includes, Makefile hygiene, `flake8`, `mypy`, type annotations, Python naming) to `▲` warnings so behavioral failures stand out; combining `-c -s` makes those warnings fail again.
 - `--repro TEST` (C suites only) rebuilds one failing test alone with `src/repro.c` and the student's code and runs it under valgrind (or plain if valgrind is absent); add `--gdb` to launch it under `gdb`. The exact `--repro` command is printed under each failure when running with `-v`.
 - `--no-hidden` ignores dot-files and dot-folders (`.vscode`, `.DS_Store`…) in extra-file, include-use and norminette checks. `--no-norm` disables norminette (C) or `flake8`/`mypy` (Python); `--no-checks` skips all subject checks but still builds/runs tests. A passing unchecked run does not validate the submission structure.
-- Run serially per checkout: a lock protects shared artifacts and the report. Copy relevant logs before another run overwrites them. Installation updates are a separate action (`python3 install.py --update`), not a prerequisite for diagnosing student code.
+- Run serially per checkout: a lock protects shared artifacts and the report. Copy relevant logs before another run overwrites them. Installation updates are a separate action (`torture --update`, = `python3 install.py --update`), not a prerequisite for diagnosing student code.
 - Uninstall only when requested: `python3 install.py --delete --confirm`. Both flags are mandatory. The installer refuses unrelated commands and preserves shell PATH entries, the checkout, and custom tests.
 
 ## Diagnose and report

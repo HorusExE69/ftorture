@@ -77,6 +77,9 @@ def parser(lang: str) -> argparse.ArgumentParser:
     result.add_argument("directory", nargs="?", help=t("project directory", "dossier du projet"))
     result.add_argument("--lang", choices=("en", "fr"), default=lang, help=t("output language", "langue"))
     result.add_argument("--list-projects", action="store_true", help=t("list supported projects", "lister les projets"))
+    result.add_argument("--update", action="store_true", help=t(
+        "update ftorture from GitHub (= python3 install.py --update in its folder)",
+        "mettre à jour ftorture depuis GitHub (= python3 install.py --update dans son dossier)"))
     result.add_argument("--custom-tests-dir", type=Path, help=t("directory of user test manifests", "dossier des tests personnalisés"))
     result.add_argument("-s", "--speculative", action="store_true", help=t("count ▲ as failures", "compter les ▲ comme erreurs"))
     result.add_argument("-v", "--verbose", action="store_true", help=t("show all failure details", "afficher tous les détails"))
@@ -301,6 +304,10 @@ def main(argv: list[str] | None = None) -> int:
         raise KeyboardInterrupt
 
     signal.signal(signal.SIGTERM, interrupt)
+    if args.update:
+        # the installer of this checkout: fast-forward from GitHub, then reinstall
+        signal.signal(signal.SIGTERM, old_term)
+        os.execv(sys.executable, [sys.executable, str(ROOT / "install.py"), "--update"])
     try:
         registry = load_registry(args.custom_tests_dir)
         if args.list_projects:

@@ -19,7 +19,8 @@ les anciens lanceurs de `~/.local/applications` uniquement s'ils appartiennent �
 Vérifie que `~/.local/bin` est dans ton `PATH` (redémarre le shell si besoin).
 Le lanceur conserve le dossier courant et transmet tous les arguments.
 Pour mettre à jour un dépôt `main` propre depuis le **dépôt original**
-(`https://github.com/HorusExE69/ftorture.git`), lance `python3 install.py --update`.
+(`https://github.com/HorusExE69/ftorture.git`), lance `torture --update` depuis n'importe quel dossier
+(pareil que `python3 install.py --update` dans le dossier de ftorture).
 Les modifications locales et les historiques divergents ne sont pas écrasés.
 Supprime tout ancien alias `torture` restant dans ta configuration shell.
 

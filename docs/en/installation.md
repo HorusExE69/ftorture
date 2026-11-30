@@ -19,7 +19,8 @@ old launchers in `~/.local/applications` only if they are ftorture-managed.
 Ensure `~/.local/bin` is on your `PATH` (restart your shell if necessary).
 The launcher keeps your current directory and passes all arguments through.
 To fast-forward a clean `main` checkout from the **original** repository
-(`https://github.com/HorusExE69/ftorture.git`), run `python3 install.py --update`.
+(`https://github.com/HorusExE69/ftorture.git`), run `torture --update` from any folder
+(the same as `python3 install.py --update` in the checkout).
 Updates never overwrite local changes or merge divergent histories.
 Remove any old `torture` alias from your shell configuration if one still exists.
 

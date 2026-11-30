@@ -317,6 +317,17 @@ class RunnerTests(unittest.TestCase):
             # -k --no-checks: valgrind + sanitizers alone
             self.assertEqual(main_options(Path(tmp), "-k", "--no-checks"), (False, True, True, True, False, True))
 
+    def test_update_runs_the_installer_of_this_checkout(self):
+        from ftorture import cli
+        calls = []
+
+        def fake_execv(program, argv):
+            calls.append(argv)
+            raise SystemExit(0)
+        with patch.object(cli.os, "execv", fake_execv), self.assertRaises(SystemExit):
+            cli.main(["--update"])
+        self.assertEqual(calls, [[sys.executable, str(ROOT / "install.py"), "--update"]])
+
     def test_speed_mode_turns_off_every_slow_pass(self):
         for flag in ("-q", "--speed-mode"):
             args = parser("en").parse_intermixed_args(["libft", "/tmp", flag])
