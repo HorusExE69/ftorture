@@ -293,7 +293,15 @@ class RunnerTests(unittest.TestCase):
             (directory / "ft_printf.h").touch()
             (directory / "Makefile").write_text("NAME\t= push_swap\nall:\n")
             self.assertEqual(detect(directory).key, "push_swap")
+            # the subject imposes no header: other ways to write the Makefile, no push_swap.h
+            for makefile in ("NAME\t:= ./push_swap   # the binary\n", "all:\n\tcc *.c -o push_swap\n",
+                             "push_swap: $(OBJ)\n\tcc $(OBJ) -o $@\n"):
+                (directory / "Makefile").write_text(makefile)
+                self.assertEqual(detect(directory).key, "push_swap", makefile)
+            (directory / "Makefile").write_text("NAME = push_swap_viewer\n")
+            self.assertNotEqual(detect(directory).key, "push_swap")
         self.assertEqual(find("ps").key, "push_swap")
+        self.assertEqual(find("ps").header, "")
 
     def test_lock_prevents_concurrent_runs(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -732,6 +740,24 @@ class IntegrationTests(unittest.TestCase):
             self.assertEqual(fake.stat().st_mode & 0o111, 0)  # the original is left as it is
             result = self.invoke("push_swap", directory, "--no-checks", "--checker", Path(tmp) / "nope")
             self.assertEqual(result.returncode, 2)
+
+    def test_push_swap_without_push_swap_h(self):
+        from ftorture import ui
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.push_swap_fixture(directory)
+            for path in [directory / "Makefile", *directory.glob("*.c")]:
+                path.write_text(path.read_text().replace("push_swap.h", "ps_core.h"))
+            (directory / "push_swap.h").rename(directory / "ps_core.h")
+            self.assertEqual(detect(directory).key, "push_swap")
+            # the menu accepts the folder (it used to say "no push_swap.h")
+            with patch.object(ui, "path_input", lambda terminal, default: str(directory)), \
+                    patch.object(ui.Terminal, "heading", lambda *a, **k: None):
+                self.assertEqual(ui.choose_path(ui.Terminal("en", True), find("ps")), directory.resolve())
+            result = self.invoke(str(directory), "--no-checks", "-p", "1", "-f", "simple", "--lang", "en",
+                                 "--no-color")
+            self.assertNotIn("push_swap.h", result.stderr)
+            self.assertIn("project push_swap", result.stdout, result.stdout + result.stderr)
 
     def test_push_swap_without_bonus_rule(self):
         with tempfile.TemporaryDirectory() as tmp:

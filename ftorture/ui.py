@@ -349,7 +349,8 @@ def choose_path(terminal: Terminal, project) -> Path:
             error = terminal.t("no Makefile in ", "pas de Makefile dans ") + value
         elif project.header and not project.find_header(directory):
             error = terminal.t(f"no {project.header} in ", f"pas de {project.header} dans ") + value
-        elif not project.custom and not project.header and not project.matches(directory):
+        elif (not project.custom and not project.header and not project.requires_makefile
+              and not project.matches(directory)):
             error = terminal.t(f"no {project.name} files in ", f"aucun fichier {project.name} dans ") + value
         else:
             return directory.resolve()
