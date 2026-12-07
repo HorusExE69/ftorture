@@ -23,6 +23,10 @@ is one line of the report: 1, 2, 3, 5, 7, 10, 42, 100, 1024, 9999, 100,000,
   `NULL`, then start cleanly on a new file), failing mallocs, leaks.
 - **"Reads as little as possible"**: `read` is instrumented; reading the whole file to
   return the first line is an error.
+- **`read()` size**: every `read()` of yours must ask for exactly `BUFFER_SIZE` bytes
+  ("Read with a size different than BUFFER_SIZE"); without `-D`, the default of your
+  header (read by a small probe compiled with it). Only your calls are checked (your
+  objects call `ftorture_student_read`, renamed with `objcopy`), not the tester's.
 - **Bonus** (`_bonus` files): files read in turn, one file ending before the others,
   fd 1000, stdin, 50 files open at once, invalid fds between two reads, and **a single
   `static` variable** (checked with `nm`). The mandatory tests also run on the bonus

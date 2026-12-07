@@ -366,6 +366,47 @@ TEST(GNL_SUITE, "même numéro de fd réutilisé après la fin")
 	EXPECT_FD(fa, b, sizeof(b) - 1, "fichier B sur le même fd que A");
 	close(fa);
 }
+/* "Read with a size different than BUFFER_SIZE": every read() of yours asks
+   for BUFFER_SIZE bytes (the default one: always the same size) */
+TEST(GNL_SUITE, "read() avec une taille = BUFFER_SIZE")
+{
+	static const char	*files[] = {"", "x", "a\nb\nc", "\n\n\n", "ligne 1\nligne 2\n"};
+	size_t				cap = SMALL_BS ? (size_t)BS * 7 + 300 : 300;
+	char				*d = gbuf(cap, 0);
+	size_t				k = 0;
+	int					fd;
+
+	for (size_t i = 0; i < sizeof(files) / sizeof(*files); i++)
+	{
+		fd = gnl_file(files[i], strlen(files[i]));
+		EXPECT_FD(fd, files[i], strlen(files[i]), "petit fichier");
+		close(fd);
+	}
+	/* lines shorter, as long as and longer than BUFFER_SIZE, no final \n */
+	while (k + (size_t)BS * 2 + 3 < cap)
+	{
+		size_t	l = k % 3 == 0 ? (size_t)BS * 2 + 1 : zrand() % (BS + 2);
+
+		for (size_t i = 0; i < l; i++)
+			d[k++] = (char)('a' + zrand() % 26);
+		d[k++] = '\n';
+	}
+	d[k++] = 'z';
+	fd = gnl_file(d, k);
+	EXPECT_FD(fd, d, k, "lignes plus courtes et plus longues que BUFFER_SIZE");
+	close(fd);
+	INPUT("chaque read() de get_next_line");
+	CHECK(g_st_calls > 0, "get_next_line n'a jamais appelé read()");
+	if (Z_BS >= 0)
+		CHECK(!g_st_bad, "read() appelé avec une taille de %zu au lieu de BUFFER_SIZE=%d",
+			g_st_bad_size, Z_BS);
+	else if (&ftorture_default_bs)
+		CHECK(!g_st_bad, "read() appelé avec une taille de %zu au lieu de BUFFER_SIZE=%ld (défaut)",
+			g_st_bad_size, ftorture_default_bs);
+	else
+		CHECK(!g_st_bad, "read() appelé avec %zu puis %zu : toujours BUFFER_SIZE attendu",
+			g_st_size, g_st_bad_size);
+}
 TEST(GNL_SUITE, "read() renvoie moins que demandé (lectures partielles)")
 {
 	size_t	cap = 30000;

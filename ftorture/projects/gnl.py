@@ -180,7 +180,7 @@ class GnlProject(Project):
                 if obj is None:
                     job["error"] = "compile"
                     return job
-                objects.append(ctx.without_main(obj, out / "nomain"))
+                objects.append(student_reads(ctx, ctx.without_main(obj, out / "nomain"), out / "reads"))
             tests = [ctx.root / "src/gnl" / name for name in ("gnl.c", "proj.c", "t_gnl.c", "b_gnl.c",
                                                               "t_gnl_custom.c")]
             if part == 2:
@@ -192,6 +192,14 @@ class GnlProject(Project):
                 job["error"] = "link"
                 return job
             common = [ctx.build / "engine.o", ctx.build / "memtrack.o", *test_objects]
+            if size == "def":
+                # the default BUFFER_SIZE of your header, for the read() size test
+                probe = out / "default_bs.c"
+                probe.write_text(f'#include "get_next_line{suffix}.h"\n'
+                                 "long ftorture_default_bs = (long)(BUFFER_SIZE);\n")
+                if ctx.compile(["-c", f"-I{ctx.options.directory}", probe, "-o", out / "default_bs.o"],
+                               out / "default_bs.log"):
+                    common.append(out / "default_bs.o")
             wraps = ["-Wl,--wrap=malloc", "-Wl,--wrap=free", "-Wl,--wrap=read"]
             if not ctx.compile([*common, *objects, *wraps, "-lm", "-o", out / "tester"], out / "link.log"):
                 job["error"] = "link"
@@ -212,7 +220,8 @@ class GnlProject(Project):
                     ctx, [ctx.options.directory / f"{name}{suffix}.c" for name in
                           ("get_next_line", "get_next_line_utils")], out / "san",
                     defines=definitions, includes=[ctx.options.directory])
-                built = [ctx.without_main(obj, out / "nomain-san") for obj in built]
+                built = [student_reads(ctx, ctx.without_main(obj, out / "nomain-san"), out / "reads-san")
+                         for obj in built]
                 if built and ctx.compile([*common, *built, *wraps, *sanitize.LINK_FLAGS, "-lm",
                                           "-o", out / "tester-san"], out / "san-link.log"):
                     job["san"] = out / "tester-san"
@@ -308,6 +317,17 @@ class GnlProject(Project):
             ctx.renderer.add_note(ctx.message("Bonus not tested: bonus files missing.",
                                               "Bonus non testé : fichiers bonus absents."))
         return ctx.renderer.finish(extra_failed=failed)
+
+
+def student_reads(ctx: Context, obj: Path, out_dir: Path) -> Path:
+    """A copy of your object whose read() calls go to ftorture_student_read
+    (src/gnl/gnl.c), which checks they ask for BUFFER_SIZE bytes; the
+    tester's own reads keep going to read()."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    target = out_dir / obj.name
+    ctx.require(["objcopy", "--redefine-sym", "read=ftorture_student_read", obj, target],
+                out_dir / f"{obj.name}.log")
+    return target
 
 
 # The subject asks for the three files at the root: no subfolder search.

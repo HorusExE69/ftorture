@@ -24,6 +24,11 @@ donne une ligne du rapport : 1, 2, 3, 5, 7, 10, 42, 100, 1024, 9999, 100 000,
   `NULL`, puis repartir proprement sur un nouveau fichier), malloc défaillant, fuites.
 - **« Lit le minimum »** : `read` est instrumenté, et lire tout le fichier pour renvoyer
   la première ligne est une erreur.
+- **Taille des `read()`** : chacun de tes `read()` doit demander exactement `BUFFER_SIZE`
+  octets (« Read with a size different than BUFFER_SIZE ») ; sans `-D`, la valeur par
+  défaut de ton header (lue par une petite sonde compilée avec). Seuls tes appels sont
+  vérifiés (tes objets appellent `ftorture_student_read`, renommé avec `objcopy`), pas
+  ceux du testeur.
 - **Bonus** (fichiers `_bonus`) : fichiers lus en alternance, un fichier fini avant les
   autres, fd 1000, stdin, 50 fichiers ouverts en même temps, fd invalides entre deux
   lectures, et **une seule variable `static`** (vérifié avec `nm`). Les tests obligatoires

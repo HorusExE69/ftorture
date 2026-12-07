@@ -9,6 +9,31 @@ size_t	g_rd_bytes;
 int		g_rd_calls;
 int		g_rd_fail_at;
 int		g_rd_short;
+int		g_st_calls;
+int		g_st_bad;
+size_t	g_st_bad_size;
+size_t	g_st_size;
+
+ssize_t	__wrap_read(int fd, void *buf, size_t n);
+/* without -D BUFFER_SIZE: the default of your header (a probe compiled with
+   it, see gnl.py); absent if the probe did not build */
+extern long	ftorture_default_bs __attribute__((weak));
+
+/* every read() of get_next_line: it must ask for BUFFER_SIZE bytes */
+ssize_t	ftorture_student_read(int fd, void *buf, size_t n)
+{
+	size_t	want;
+
+	if (g_st_calls++ == 0)
+		g_st_size = n;
+	want = Z_BS >= 0 ? (size_t)Z_BS : &ftorture_default_bs ? (size_t)ftorture_default_bs : g_st_size;
+	if (n != want && !g_st_bad)
+	{
+		g_st_bad = 1;
+		g_st_bad_size = n;
+	}
+	return (__wrap_read(fd, buf, n));
+}
 
 ssize_t	__wrap_read(int fd, void *buf, size_t n)
 {

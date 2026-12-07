@@ -19,20 +19,44 @@ from ftorture.projects.gnl import PROJECT as GNL
 from ftorture.runtime import Context, Options, RunnerError
 
 ROOT = Path(__file__).resolve().parent.parent
-# a correct get_next_line (one byte per read)
+# a correct get_next_line: read(fd, buf, BUFFER_SIZE), one stash per fd
 GNL_SOURCE = '''#include <stdlib.h>
 #include <unistd.h>
+#ifndef BUFFER_SIZE
+# define BUFFER_SIZE 42
+#endif
+typedef struct s_fd { int fd; char *data; size_t len, pos; struct s_fd *next; } t_fd;
+static t_fd *find(t_fd **list, int fd) {
+    t_fd *s = *list;
+    while (s && s->fd != fd) s = s->next;
+    if (s) return s;
+    if (!(s = malloc(sizeof(*s)))) return NULL;
+    if (!(s->data = malloc(BUFFER_SIZE))) { free(s); return NULL; }
+    s->fd = fd; s->len = 0; s->pos = 0; s->next = *list; *list = s;
+    return s;
+}
+static void drop(t_fd **list, int fd) {
+    while (*list && (*list)->fd != fd) list = &(*list)->next;
+    if (*list) { t_fd *s = *list; *list = s->next; free(s->data); free(s); }
+}
 char *get_next_line(int fd) {
+    static t_fd *list;
+    t_fd *s;
     size_t n = 0, cap = 16;
-    char *buf = malloc(cap), c;
-    if (!buf) return NULL;
+    char *buf, c;
+    if (fd < 0 || BUFFER_SIZE <= 0 || !(s = find(&list, fd))) return NULL;
+    if (!(buf = malloc(cap))) { drop(&list, fd); return NULL; }
     for (;;) {
-        ssize_t k = read(fd, &c, 1);
-        if (k < 0 || (k == 0 && n == 0)) { free(buf); return NULL; }
-        if (k == 0) break;
+        if (s->pos == s->len) {
+            ssize_t k = read(fd, s->data, BUFFER_SIZE);
+            if (k < 0 || (k == 0 && n == 0)) { free(buf); drop(&list, fd); return NULL; }
+            if (k == 0) break;
+            s->len = (size_t)k; s->pos = 0;
+        }
+        c = s->data[s->pos++];
         if (n + 1 >= cap) {
             char *b = malloc(cap * 2);
-            if (!b) { free(buf); return NULL; }
+            if (!b) { free(buf); drop(&list, fd); return NULL; }
             for (size_t i = 0; i < n; i++) b[i] = buf[i];
             free(buf); buf = b; cap *= 2;
         }
@@ -659,7 +683,7 @@ class IntegrationTests(unittest.TestCase):
                 (directory / f"get_next_line_utils{suffix}.c").write_text("")
             (directory / "README.md").write_text(
                 "*This project has been created as part of the 42 curriculum by student*\n"
-                "# Description\n# Instructions\n# Resources\nAlgorithm: read one byte at a time.\n")
+                "# Description\n# Instructions\n# Resources\nAlgorithm: a stash of BUFFER_SIZE bytes per fd.\n")
             args = ["gnl", str(directory), "--no-norm", "-f", "1,42", "--lang", "en", "--no-color"]
             result = self.invoke(*args)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -769,6 +793,22 @@ class IntegrationTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertNotIn("PART 2", result.stdout)
             self.assertIn("Bonus not tested: no bonus rule.", result.stdout)
+
+    def test_gnl_read_size_must_be_buffer_size(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / "get_next_line.h").write_text("#ifndef BUFFER_SIZE\n# define BUFFER_SIZE 42\n#endif\n"
+                                                       "char *get_next_line(int fd);\n")
+            (directory / "get_next_line.c").write_text(GNL_SOURCE.replace(
+                "read(fd, s->data, BUFFER_SIZE)", "read(fd, s->data, BUFFER_SIZE > 3 ? 3 : BUFFER_SIZE)"))
+            (directory / "get_next_line_utils.c").write_text("")
+            result = self.invoke("gnl", directory, "--no-checks", "--no-valgrind", "--no-sanitize", "-p", "1",
+                                 "-f", "1,42,def", "--lang", "en", "--no-color")
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("read() called with a size of 3 instead of BUFFER_SIZE=42", result.stdout)
+            # without -D: the default of the header
+            self.assertIn("read() called with a size of 3 instead of BUFFER_SIZE=42 (default)", result.stdout)
+            self.assertNotIn("instead of BUFFER_SIZE=1", result.stdout)    # 1 <= 3: right size
 
     def test_gnl_custom_size_and_files_only(self):
         with tempfile.TemporaryDirectory() as tmp:

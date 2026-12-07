@@ -24,6 +24,14 @@ extern size_t	g_rd_bytes;		/* bytes returned by read() so far          */
 extern int		g_rd_calls;		/* read() calls so far                      */
 extern int		g_rd_fail_at;	/* this read() call returns -1 (0 = never)  */
 extern int		g_rd_short;		/* 1: read() returns 1 to n bytes at random */
+/* your read() calls only (your objects call ftorture_student_read: objcopy
+   --redefine-sym read=ftorture_student_read), and the first size that was
+   not BUFFER_SIZE (with the default BUFFER_SIZE: not the first size used) */
+extern int		g_st_calls;
+extern int		g_st_bad;
+extern size_t	g_st_bad_size;
+extern size_t	g_st_size;
+extern long		ftorture_default_bs __attribute__((weak));
 
 /* temp file containing data (already unlinked), opened O_RDONLY */
 int		gnl_file(const char *data, size_t len);
