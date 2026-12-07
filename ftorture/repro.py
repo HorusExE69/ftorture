@@ -85,7 +85,9 @@ def student_objects(ctx: Context, project: Project, token: Token) -> tuple[list[
     symbols = sorted({columns[-1] for line in result.stdout.splitlines()
                       if len(columns := line.split()) >= 3 and columns[-2] == "T"
                       and columns[-1].startswith(project.symbol_prefix)})
-    return [*(f"-Wl,-u,{symbol}" for symbol in symbols), archive, *project.extra_archives(ctx)], []
+    # ft_printf: write() goes through __wrap_write (src/printf/pf.c)
+    wraps = ["-Wl,--wrap=write"] if project.key == "printf" else []
+    return [*(f"-Wl,-u,{symbol}" for symbol in symbols), archive, *project.extra_archives(ctx), *wraps], []
 
 
 def run(ctx: Context, project: Project) -> int:

@@ -38,6 +38,37 @@ void	pf_compare(const char *file, int line, const t_cap *ft,
 	PF_RUN(g_pf_rl, r_printf(__VA_ARGS__)); \
 	pf_compare(__FILE__, __LINE__, &g_pf_ft, &g_pf_rl); } while (0)
 
+/* write() failures. Linked with -Wl,--wrap=write: every write() of your
+   code goes through __wrap_write. While g_wr_on, the writes to fd 1 are
+   counted (g_wr_calls) and, from the g_wr_fail_from-th one on (0 = never),
+   they fail with -1 / EIO, like a closed or full stdout. printf then
+   returns a negative value: ft_printf must return -1.                     */
+extern int	g_wr_on;
+extern int	g_wr_calls;
+extern int	g_wr_fail_from;
+ssize_t	__wrap_write(int fd, const void *buf, size_t n);
+void	pf_write_check(const char *file, int line, int from, int total);
+
+/* PF_WFAIL(lo, hi, fmt, args...): counts the writes of ft_printf(fmt,
+   args), then makes write() fail from the k-th one on, for every k in
+   [lo, hi] (hi 0: up to the last write), and checks the return is -1.
+   k = 1 is a closed stdout; k > 1 a stdout that breaks midway (a pipe
+   closed by its reader, a full disk): ▲ only, many ft_printf test the
+   output once with write(1, "", 0)                                         */
+# define PF_WFAIL(lo, hi, ...) do { INPUT("ft_printf(%s)", #__VA_ARGS__); \
+	g_wr_on = 1; g_wr_calls = 0; g_wr_fail_from = 0; \
+	PF_RUN(g_pf_ft, ft_printf(__VA_ARGS__)); \
+	int zw_n = g_wr_calls; \
+	if ((hi) && (hi) < zw_n) \
+		zw_n = (hi); \
+	for (int zw_k = (lo); zw_k <= zw_n; zw_k = zw_k < 32 ? zw_k + 1 \
+			: zw_k < zw_n ? zw_n : zw_n + 1) { \
+		g_wr_calls = 0; g_wr_fail_from = zw_k; \
+		PF_RUN(g_pf_ft, ft_printf(__VA_ARGS__)); \
+		g_wr_fail_from = 0; \
+		pf_write_check(__FILE__, __LINE__, zw_k, zw_n); } \
+	g_wr_on = 0; } while (0)
+
 /* runtime formats (fuzzing): one typed argument */
 void	pf_one_i(const char *file, int line, const char *fmt, int v);
 void	pf_one_u(const char *file, int line, const char *fmt, unsigned v);

@@ -1,6 +1,36 @@
 /* ft_printf tester helpers: capture, comparison, fuzzing primitives.        */
 #include <stdarg.h>
+#include <errno.h>
 #include "pf.h"
+
+ssize_t	__real_write(int fd, const void *buf, size_t n);
+
+int		g_wr_on;
+int		g_wr_calls;
+int		g_wr_fail_from;
+
+ssize_t	__wrap_write(int fd, const void *buf, size_t n)
+{
+	if (g_wr_on && fd == 1 && ++g_wr_calls >= g_wr_fail_from
+		&& g_wr_fail_from)
+	{
+		errno = EIO;
+		return (-1);
+	}
+	return (__real_write(fd, buf, n));
+}
+
+void	pf_write_check(const char *file, int line, int from, int total)
+{
+	if (g_pf_ft.ret == -1)
+		return ;
+	if (from == 1)
+		zft_failf(file, line, "write() échoue dès le 1er appel (stdout fermé) : "
+			"ft_printf a retourné %d au lieu de -1", g_pf_ft.ret);
+	zft_soft();
+	zft_failf(file, line, "write() échoue à partir de l'appel %d (sur %d) : "
+		"ft_printf a retourné %d au lieu de -1", from, total, g_pf_ft.ret);
+}
 
 int		(*volatile r_printf)(const char *fmt, ...) = printf;
 

@@ -9,6 +9,11 @@ class PrintfProject(ArchiveProject):
     def checks(self, ctx: Context) -> None:
         archive_checks(ctx, self, algorithm=True)
 
+    def link(self, ctx: Context, name: str = "tester", *, flags: tuple[str, ...] = (), **kwargs) -> Path:
+        # every write() of the student's code goes through __wrap_write (pf.c),
+        # which can make it fail: ft_printf must then return -1
+        return super().link(ctx, name, flags=(*flags, "-Wl,--wrap=write"), **kwargs)
+
     def extra_archives(self, ctx: Context) -> list[Path]:
         libft = ctx.options.directory / "libft/libft.a"
         return [libft] if libft.is_file() else []

@@ -316,3 +316,32 @@ FUZZ_TEST(pf_c, "caractères aléatoires (1000 cas)")
 	FUZZ_LOOP(k, 1000)
 		pf_one_c(__FILE__, __LINE__, "%c", (int)(zrand() % 256));
 }
+
+/* ============================================================ write() == */
+/* printf returns a negative value when the output fails: a closed stdout
+   (the 1st write fails) must give -1; a stdout that breaks midway (pipe
+   closed by its reader, full disk) too, but only as ▲                     */
+TEST(pf_write, "write() échoue dès le 1er appel -> -1")
+{
+	PF_WFAIL(1, 1, "abc");
+	PF_WFAIL(1, 1, "%c", 'x');
+	PF_WFAIL(1, 1, "%s", "hello");
+	PF_WFAIL(1, 1, "%s", (char *)NULL);
+	PF_WFAIL(1, 1, "%p", (void *)0xbeef);
+	PF_WFAIL(1, 1, "%p", NULL);
+	PF_WFAIL(1, 1, "%d", -42);
+	PF_WFAIL(1, 1, "%i", 0);
+	PF_WFAIL(1, 1, "%u", 4242u);
+	PF_WFAIL(1, 1, "%x", 255u);
+	PF_WFAIL(1, 1, "%X", 255u);
+	PF_WFAIL(1, 1, "%%");
+}
+TEST(pf_write, "write() échoue en cours de route -> -1")
+{
+	PF_WFAIL(2, 0, "abc%cdef", 'x');
+	PF_WFAIL(2, 0, "[%s] [%s]", "hello", "world");
+	PF_WFAIL(2, 0, "%d %i %u", INT_MIN, 42, UINT_MAX);
+	PF_WFAIL(2, 0, "%x|%X|%p", 0xdeadu, 0xbeefu, (void *)0x42);
+	PF_WFAIL(2, 0, "a%cb%sc%dd%xe%%f", 'z', "str", -7, 0xffu);
+	PF_WFAIL(2, 0, "%s", "une chaîne assez longue pour plusieurs write()");
+}

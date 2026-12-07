@@ -23,6 +23,12 @@ octet par octet** (y compris les `\0` de `%c`) et la **valeur de retour**.
   valides selon la norme C.
 - **Cas indéfinis** (`%05s`, `%.3c`, `%#d`, `%+u`, `%s` NULL avec précision, flags sur
   `%%`…) : ▲ seulement, s'ils diffèrent de la glibc.
+- **`write()` qui échoue** : chaque `write()` de ton code passe par un wrapper
+  (`-Wl,--wrap=write`) qui peut le faire échouer (`-1`, `EIO`). Si `write()` échoue
+  **dès le 1er appel** (stdout fermé, comme `./a.out >&-`), `ft_printf` doit retourner
+  **`-1`**, comme `printf`. S'il échoue **en cours de route** (pipe fermé par le
+  lecteur, disque plein), `-1` aussi, mais ▲ seulement : un `write(1, "", 0)` au début
+  ne protège que du premier cas.
 - **Mémoire** : fuites détectées, et malloc rendu défaillant (pas de crash ni de fuite).
 - **Format `NULL`** : comparé au crash de la vraie fonction (règle ci-dessous).
 

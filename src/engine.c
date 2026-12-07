@@ -98,6 +98,8 @@ static void	localize_project(void)
 				g_funcs[i].label = "edge cases";
 			else if (!strcmp(g_funcs[i].name, "pf_undef"))
 				g_funcs[i].label = "undefined";
+			else if (!strcmp(g_funcs[i].name, "pf_write"))
+				g_funcs[i].label = "failing write()";
 		}
 	}
 	else if (!strcmp(g_proj.name, "get_next_line"))

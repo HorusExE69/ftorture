@@ -9,6 +9,7 @@ static t_func	g_pf_suites[] = {
 	S(pf_c, "%c", 1), S(pf_s, "%s", 1), S(pf_p, "%p", 1), S(pf_d, "%d", 1),
 	S(pf_i, "%i", 1), S(pf_u, "%u", 1), S(pf_x, "%x", 1), S(pf_X, "%X", 1),
 	S(pf_pct, "%%", 1), S(pf_mix, "mélanges", 1), S(pf_edge, "cas limites", 1),
+	S(pf_write, "write() qui échoue", 1),
 	S(pf_minus, "flag -", 2), S(pf_zero, "flag 0", 2),
 	S(pf_prec, "précision .", 2), S(pf_width, "largeur", 2),
 	S(pf_hash, "flag #", 2), S(pf_space, "flag ' '", 2),

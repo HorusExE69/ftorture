@@ -632,6 +632,40 @@ class IntegrationTests(unittest.TestCase):
                 self.assertEqual(result.stdout.count("RESULT"), 1)
                 self.assertFalse((directory / "ft_printf.o").exists())
 
+    def test_printf_failing_write_returns_minus_one(self):
+        # ft_printf("abc...") writes one char at a time, with three ways to handle write()
+        bodies = {
+            "unchecked": "n += write(1, f, 1);",
+            "probe": "n += write(1, f, 1);",            # write(1, "", 0) first: closed stdout only
+            "checked": "if (write(1, f, 1) < 0) return (-1); n++;",
+        }
+        for kind, body in bodies.items():
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                directory = Path(tmp)
+                probe = 'if (write(1, "", 0) < 0) return (-1);' if kind == "probe" else ""
+                (directory / "ft_printf.h").write_text("int ft_printf(const char *f, ...);\n")
+                (directory / "ft_printf.c").write_text(
+                    '#include <unistd.h>\n#include "ft_printf.h"\n'
+                    f"int ft_printf(const char *f, ...) {{ int n = 0; {probe} "
+                    f"while (*f) {{ {body} f++; }} return (n); }}\n")
+                (directory / "Makefile").write_text(
+                    "NAME = libftprintf.a\nall: $(NAME)\n$(NAME): ft_printf.c\n"
+                    "\tcc -Wall -Wextra -Werror -c ft_printf.c -o ft_printf.o\n\tar rcs $@ ft_printf.o\n"
+                    "clean:\n\trm -f ft_printf.o\nfclean: clean\n\trm -f $(NAME)\nre: fclean all\n")
+                result = self.invoke("printf", directory, "--no-checks", "--no-valgrind", "--no-sanitize",
+                                     "-p", "1", "-f", "pf_write", "--lang", "en", "--no-color")
+                out = result.stdout
+                self.assertIn("failing write()", out)
+                if kind == "unchecked":
+                    self.assertEqual(result.returncode, 1, out + result.stderr)
+                    self.assertIn("write() fails on the 1st call (closed stdout) : ft_printf returned", out)
+                elif kind == "probe":
+                    self.assertRegex(out, r"✔ ▲\s+1/2 \(1 ▲\)")
+                    self.assertEqual(result.returncode, 0, out + result.stderr)
+                else:
+                    self.assertEqual(result.returncode, 0, out + result.stderr)
+                    self.assertRegex(out, r"✔ ✔\s+2/2")
+
     def test_gnl_broken_and_unknown_size(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)

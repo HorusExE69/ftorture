@@ -21,6 +21,11 @@ byte by byte** (including the `\0` of `%c`) and the **return value**.
   `' '`, `.0` with value 0…) and **5,000 random combinations** that are valid in C.
 - **Undefined cases** (`%05s`, `%.3c`, `%#d`, `%+u`, `%s` NULL with precision, flags on
   `%%`…): ▲ only, when they differ from glibc.
+- **Failing `write()`**: every `write()` of your code goes through a wrapper
+  (`-Wl,--wrap=write`) that can make it fail (`-1`, `EIO`). When `write()` fails **on
+  the 1st call** (closed stdout, as in `./a.out >&-`), `ft_printf` must return **`-1`**,
+  like `printf`. When it fails **midway** (pipe closed by its reader, full disk), `-1`
+  too, but only as ▲: a `write(1, "", 0)` at the start only covers the first case.
 - **Memory**: leaks detected, and failing mallocs (no crash, no leak).
 - **`NULL` format**: compared with the real function's crash (rule below).
 
