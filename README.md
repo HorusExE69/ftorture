@@ -18,6 +18,8 @@ and what it reads outside its memory.
 | **py01** (`python-module-01`) | v3.2 | *Code Cultivation*: `ex0`–`ex6`, OOP, encapsulation, inheritance, `flake8`, `mypy --strict`, AST checks |
 | **py02** (`python-module-02`) | v3.0 | *Garden Guardian*: `ex0`–`ex4`, exceptions (`try`/`except`/`finally`, `raise`, custom exceptions), `flake8`, `mypy --strict`, AST checks |
 | **py03** (`python-module-03`) | v3.1 | *Data Quest*: `ex0`–`ex6`, collections (`sys.argv`, lists, tuples, sets, dicts, generators, comprehensions), `flake8`, `mypy --strict`, AST checks |
+| **py04** (`python-module-04`) | v3.0 | *Data Archivist*: `ex0`–`ex3`, files (`open`/`close`, errors, `input()`, `sys.stdin`/`stderr`, `with`), run in a temporary folder, `flake8`, `mypy --strict` |
+| **py05** (`python-module-05`) | v1.0 | *Code Nexus*: `ex0`–`ex4`, `ABC`, polymorphism, `Protocol` plugins, abstract factory + capability (`ex3/`), abstract strategy (`ex4/`), `flake8`, `mypy --strict` |
 
 Inspired by [Caesarovich/zft](https://github.com/Caesarovich/zft): a C test engine
 with modular Python orchestration. Requires **Linux**, **Python 3.10+**, `cc`,
@@ -63,7 +65,7 @@ Everything is in [`docs/`](docs/README.md) (English and French).
 | [ft_printf](docs/en/ft_printf.md) | mandatory, bonus, arguments read as an int |
 | [get_next_line](docs/en/get_next_line.md) | every BUFFER_SIZE, the Bible, your own files (`--file`) |
 | [push_swap](docs/en/push_swap.md) | the 4 strategies, `--bench`, thresholds, official checker, bonus |
-| [Python modules](docs/en/python-modules.md) | py00 to py03: mypy --strict and annotations |
+| [Python modules](docs/en/python-modules.md) | py00 to py05: mypy --strict and annotations |
 
 **Checks and results**
 

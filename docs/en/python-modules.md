@@ -3,7 +3,7 @@
 ← [Documentation](../README.md) · 🇫🇷 [Version française](../fr/python-modules.md)
 
 Typing is checked like with `mypy --strict`: **`mypy --strict`** on the exercise files (✘
-where the subject requires typing: all of py01, py02 and py03, py00's `ex7`; ▲ elsewhere; in py02's `ex2`
+where the subject requires typing: all of py01 to py05, py00's `ex7`; ▲ elsewhere; in py02's `ex2`
 the `[operator]` error of the `"abc" + 1` the subject asks for is accepted), and, even
 without mypy installed, an annotation check: every function (methods and nested functions
 included) has typed parameters and a return type, and a generic type has its parameters
@@ -22,3 +22,28 @@ hard-coded, no crash on an empty or all-zero inventory), the 1000 events and the
 `consume_event()` empties in `ex5`, the comprehensions of `ex6`. In `ex2`, `input()` after the
 last line given stops the script with "a valid line was rejected" instead of a timeout. The
 exact wording of each subject example is a ▲ ("mimic the example"), as is Ctrl-D in `ex2`.
+
+## py04 · Data Archivist
+
+Every script runs in a private temporary folder that holds the subject's
+`ancient_fragment.txt` and a few traps (an unreadable file, a folder, invalid UTF-8, an
+existing file to replace), so nothing is written into your repository. Checked: the
+usage message, cat-like output, `[Errno 2]` / `[Errno 13]` errors without a crash, the
+`#` added to each line and the saved file (created or replaced), `[STDERR]` errors on
+stderr only in `ex2` (and no `input()` there), `with` forbidden before `ex3`, `close()`
+called, and `secure_archive()` returning `(bool, str)` for read and write (the write
+action is found by trying `"w"`, `"write"`, `1`…). The exact wording of the examples is a ▲.
+
+## py05 · Code Nexus
+
+`data_processor.py`, `data_stream.py`, `data_pipeline.py` at the root, as the subject
+asks (an older `ex0/` `ex1/` `ex2/` layout is accepted too), `ex3/` and `ex4/` packages
+with `battle.py`, `capacitor.py` and `tournament.py`. Only `abc` and `typing` may be
+imported (plus your own packages in `ex3`/`ex4`); every builtin but `eval()` / `exec()`.
+The deliberate invalid `ingest()` gives a mypy `[arg-type]` error the subject asks to keep:
+it is accepted. The tests use your classes directly: abstract methods, `validate()` on
+valid and invalid data, `ingest()` raising, `output()` oldest first with its rank, the
+stream routing, `output_pipeline()` with a duck-typed plugin, a CSV and a valid JSON
+plugin, factories that expose no concrete entity, a capability that is not a Creature,
+`transform()` / `revert()` changing `attack()`, strategies chosen by `is_valid()`, a
+dedicated exception for an invalid pair.

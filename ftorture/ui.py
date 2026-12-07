@@ -83,7 +83,9 @@ class Terminal:
                     "py00": ("> your python will talk", "> ton python va parler"),
                     "py01": ("> your python will talk", "> ton python va parler"),
                     "py02": ("> your python will talk", "> ton python va parler"),
-                    "py03": ("> your python will talk", "> ton python va parler")}
+                    "py03": ("> your python will talk", "> ton python va parler"),
+                    "py04": ("> your python will talk", "> ton python va parler"),
+                    "py05": ("> your python will talk", "> ton python va parler")}
             tag = self.t(*tags.get(project.key, ("> your code will talk", "> ton code va parler")))
         self.write(f"   {self.medium}▚▚ {subtitle} ▞▞{self.reset}\n")
         self.write(f"   {self.ph}{tag}{self.reset}{self.escape('5')}{self.ph}_{self.reset}\n\n")
@@ -269,6 +271,10 @@ def choose_project(terminal: Terminal, registry: Registry):
                            "Garden Guardian · ex0-ex4 · exceptions · flake8 · mypy"),
         "py03": terminal.t("Data Quest · ex0-ex6 · collections · flake8 · mypy",
                            "Data Quest · ex0-ex6 · collections · flake8 · mypy"),
+        "py04": terminal.t("Data Archivist · ex0-ex3 · files · flake8 · mypy",
+                           "Data Archivist · ex0-ex3 · fichiers · flake8 · mypy"),
+        "py05": terminal.t("Code Nexus · ex0-ex4 · ABC, Protocol, factory, strategy · flake8 · mypy",
+                           "Code Nexus · ex0-ex4 · ABC, Protocol, fabrique, stratégie · flake8 · mypy"),
     }
     python = [project for project in projects if is_python(project) and not project.custom]
     # main menu: the C projects, one entry for every Python module, then custom suites

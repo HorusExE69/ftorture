@@ -46,6 +46,8 @@ torture py00 ~/python-module-00 -v   # python-module-00 (Growing Code)
 torture py01 ~/python-module-01 -c   # python-module-01 (Code Cultivation), mode chill
 torture py02 ~/python-module-02      # python-module-02 (Garden Guardian)
 torture py03 ~/python-module-03      # python-module-03 (Data Quest)
+torture py04 ~/python-module-04      # python-module-04 (Data Archivist)
+torture py05 ~/python-module-05      # python-module-05 (Code Nexus)
 ```
 
 | Option | Effet |

@@ -569,3 +569,71 @@ class Py03Tests(unittest.TestCase):
                 "for argument in arguments:", "for argument in list(map(str, arguments)):")
             root = self.copy(tmp, **{"ex0__ft_command_quest.py": text})
             self.assertEqual(main(["py03", str(root), "-f", "ex0", "--no-color", "--no-cache"]), 1)
+
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+
+class Py04Py05Tests(unittest.TestCase):
+    """python-module-04 (Data Archivist) and -05 (Code Nexus): the reference
+    solutions pass, each mistake is caught."""
+
+    def copy(self, tmp: str, key: str, **changes: tuple[str, str]) -> Path:
+        import shutil
+        root = Path(tmp) / key
+        shutil.copytree(FIXTURES / key, root)
+        for rel, (old, new) in changes.items():
+            path = root / rel.replace("__", "/", 1)
+            text = path.read_text()
+            self.assertIn(old, text, rel)
+            path.write_text(text.replace(old, new))
+        return root
+
+    def test_registry_and_detection(self):
+        for key, name in (("py04", "python-module-04"), ("py05", "python-module-05")):
+            self.assertEqual(find(key).key, key)
+            self.assertEqual(find(name).key, key)
+            self.assertEqual(detect(FIXTURES / key).key, key)
+
+    def test_good_submissions_pass(self):
+        for key in ("py04", "py05"):
+            with self.subTest(key=key), tempfile.TemporaryDirectory(prefix=f"{key} good ") as tmp:
+                root = self.copy(tmp, key)
+                self.assertEqual(main([key, str(root), "--lang", "en", "--no-color", "--no-cache"]), 0)
+                self.assertEqual(sorted(p.name for p in root.rglob("*.txt")), [])   # nothing written there
+
+    def test_each_mistake_is_caught(self):
+        cases = {
+            ("py04", "ex0"): {"ex0__ft_ancient_text.py": (
+                'print(content, end="" if content.endswith("\\n") else "\\n")', "print(content[:10])")},
+            ("py04", "ex1"): {"ex1__ft_archive_creation.py": ('line + "#\\n"', 'line + "\\n"')},
+            ("py04", "ex2"): {"ex2__ft_stream_management.py": (
+                'sys.stderr.write(f"[STDERR] {message}\\n")', 'print(f"[STDERR] {message}")')},
+            ("py04", "ex3"): {"ex3__ft_vault_security.py": ("return (False, str(error))",
+                                                            "return (True, str(error))")},
+            ("py05", "ex0"): {"data_processor.py": ("return self._items.pop(0)", "return self._items.pop()")},
+            ("py05", "ex2"): {"data_pipeline.py": ("""f'"item_{rank}": "{text}"'""", """f'item_{rank}: "{text}"'""")},
+            ("py05", "ex3"): {"ex3____init__.py": ('__all__ = [', 'from .creature import Flameling  # noqa\n__all__ = [')},
+            ("py05", "ex4"): {"ex4__strategy.py": ('raise StrategyError(f"Invalid Creature',
+                                                   'raise ValueError(f"Invalid Creature')},
+        }
+        for (key, exercise), change in cases.items():
+            with self.subTest(key=key, exercise=exercise), tempfile.TemporaryDirectory() as tmp:
+                root = self.copy(tmp, key, **change)
+                self.assertEqual(main([key, str(root), "-f", exercise, "--no-checks", "--no-color", "--no-cache"]),
+                                 1)
+
+    def test_with_before_ex3_and_input_in_ex2_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.copy(tmp, "py04", **{"ex2__ft_stream_management.py": (
+                "return sys.stdin.readline().strip()", "return input().strip()")})
+            self.assertEqual(main(["py04", str(root), "-f", "ex2", "--no-checks", "--no-color", "--no-cache"]), 1)
+
+    def test_py05_folder_layout_is_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.copy(tmp, "py05")
+            for index, name in enumerate(("data_processor.py", "data_stream.py", "data_pipeline.py")):
+                (root / f"ex{index}").mkdir()
+                (root / name).rename(root / f"ex{index}" / name)
+            self.assertEqual(detect(root).key, "py05")
+            self.assertEqual(main(["py05", str(root), "-f", "ex0,ex1,ex2", "--no-color", "--no-cache"]), 0)

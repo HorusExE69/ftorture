@@ -16,6 +16,7 @@ import ast
 import json
 import re
 import sys
+import textwrap
 from pathlib import Path
 
 from .python import PyOutcome, PySuite, PyTestCase, PythonProject, run_python_subprocess
@@ -150,12 +151,16 @@ def _number(stdout: str, label: str) -> float | None:
 
 
 # ---- function tests inside the student's module ----------------------------
-def _module(rel: str, code: str, desc: str, *, feed: str = "1,2,3\n4,5,6\n" * 4, argv: tuple[str, ...] = ()):
+def _module(rel: str, code: str, desc: str, *, feed: str = "1,2,3\n4,5,6\n" * 4, argv: tuple[str, ...] = (),
+            package: str = ""):
     """Import the file (its output hidden, stdin fed with valid input, so a
     script without a main guard still loads), then run `code`, which prints
-    a JSON {ok, detail, actual} on its last line."""
+    a JSON {ok, detail, actual} on its last line. With `package`: import that
+    package from the folder of `rel` instead (relative imports work)."""
     def runner(ctx: Context, directory: Path, timeout: int) -> PyOutcome:
         path = directory / rel
+        load = (f"sys.path.insert(0, {str(path.parent)!r})\nmod = importlib.import_module({package!r})"
+                if package else "_spec.loader.exec_module(mod)")
         harness = f"""
 import importlib.util, inspect, io, json, sys, contextlib
 sys.argv = [{path.name!r}, *{list(argv)!r}]
@@ -167,7 +172,7 @@ def done(problems, **extra):
     raise SystemExit(0)
 try:
     with contextlib.redirect_stdout(io.StringIO()):
-        _spec.loader.exec_module(mod)
+{textwrap.indent(load, "        ")}
 except BaseException as exc:
     done([f'importing the file failed: {{type(exc).__name__}}: {{exc}}'])
 def get(name):

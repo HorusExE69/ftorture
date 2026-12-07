@@ -37,10 +37,37 @@ class ExerciseSpec:
     # mypy error codes the subject asks to keep on purpose (py02 ex2: the
     # deliberate "abc" + 1 that raises TypeError gives an [operator] error)
     mypy_expected: frozenset[str] = frozenset()
+    # package folders (py05 ex3/, ex4/): every file inside belongs to the
+    # exercise ("all the files needed by the exercise"), its .py are checked
+    packages: tuple[str, ...] = ()
+    # import the project's own modules / packages (and relative imports)
+    allow_local_imports: bool = False
 
     @property
     def relative_files(self) -> tuple[str, ...]:
         return tuple(f"{self.directory}/{name}" if self.directory else name for name in self.files)
+
+
+def exercise_files(spec: ExerciseSpec, root: Path, ignore_hidden: bool = False) -> tuple[str, ...]:
+    """The exercise's files: the ones the subject names, then the other .py of
+    its packages."""
+    named = spec.relative_files
+    if not spec.packages:
+        return named
+    extra = sorted(rel for path in project_files(root, ignore_hidden=ignore_hidden)
+                   if path.suffix == ".py" and path.is_file()
+                   and (rel := path.relative_to(root).as_posix()) not in named
+                   and any(rel.startswith(package.rstrip("/") + "/") for package in spec.packages))
+    return (*named, *extra)
+
+
+def local_modules(root: Path) -> set[str]:
+    """Module names the project itself provides (root .py files, packages)."""
+    try:
+        return {path.stem for path in root.iterdir() if path.suffix == ".py"} | {
+            path.name for path in root.iterdir() if path.is_dir() and (path / "__init__.py").is_file()}
+    except OSError:
+        return set()
 
 
 def is_main_guard(node: ast.AST) -> bool:
@@ -134,7 +161,10 @@ def _mypy_errors(output: str, expected: dict[str, frozenset[str]]) -> list[str]:
             continue
         rel = line.split(":", 1)[0]
         code = line.rsplit("[", 1)[-1].rstrip("]").strip() if line.rstrip().endswith("]") else ""
-        if code and code in expected.get(rel, frozenset()):
+        # mypy may print a file of a folder that is not a package by its bare name
+        codes = expected.get(rel) or next((v for k, v in expected.items() if "/" not in rel
+                                           and Path(k).name == rel), frozenset())
+        if code and code in codes:
             continue
         errors.append(line.strip())
     return errors
@@ -262,8 +292,9 @@ def check_type_annotations(session: CheckSession, trees: dict[str, ast.Module],
 def check_top_level_policy(session: CheckSession, trees: dict[str, ast.Module],
                            specs: tuple[ExerciseSpec, ...]) -> None:
     issues: list[str] = []
+    root = session.ctx.options.directory
     for spec in specs:
-        for rel in spec.relative_files:
+        for rel in exercise_files(spec, root, session.ctx.options.ignore_hidden):
             tree = trees.get(rel)
             if tree is None:
                 continue
@@ -284,7 +315,7 @@ def check_top_level_policy(session: CheckSession, trees: dict[str, ast.Module],
                     continue
                 if not spec.allow_main_block:
                     issues.append(f"{rel}:{node.lineno} top-level {type(node).__name__} outside functions")
-            if spec.require_main_block and not has_main:
+            if spec.require_main_block and not has_main and rel in spec.relative_files:
                 issues.append(f"{rel}: missing if __name__ == '__main__' block")
     session.check(
         "KO" if issues else "OK",
@@ -298,9 +329,11 @@ def check_top_level_policy(session: CheckSession, trees: dict[str, ast.Module],
 def check_authorized(session: CheckSession, trees: dict[str, ast.Module],
                      specs: tuple[ExerciseSpec, ...]) -> None:
     issues: list[str] = []
+    root = session.ctx.options.directory
+    local = local_modules(root)
     for spec in specs:
-        allowed_imports = spec.allowed_imports | TYPE_IMPORTS
-        for rel in spec.relative_files:
+        allowed_imports = spec.allowed_imports | TYPE_IMPORTS | (local if spec.allow_local_imports else set())
+        for rel in exercise_files(spec, root, session.ctx.options.ignore_hidden):
             tree = trees.get(rel)
             if tree is None:
                 continue
@@ -319,6 +352,8 @@ def check_authorized(session: CheckSession, trees: dict[str, ast.Module],
                         if alias.name not in allowed_imports and top not in allowed_imports:
                             issues.append(f"{rel}:{node.lineno} unauthorized import '{alias.name}'")
                 elif isinstance(node, ast.ImportFrom):
+                    if node.level and spec.allow_local_imports:
+                        continue                 # from . import x: the package itself
                     mod = node.module or ""
                     top = mod.split(".", 1)[0]
                     if mod not in allowed_imports and top not in allowed_imports:
@@ -360,10 +395,15 @@ def python_checks(ctx: Context, specs: tuple[ExerciseSpec, ...], *,
     session = CheckSession(ctx)
     report = session.report
     expected_set = {rel for spec in specs for rel in spec.relative_files}
+    packages = tuple(package.rstrip("/") + "/" for spec in specs for package in spec.packages)
     try:
         report.section("STRUCTURE")
-        check_files(session, lambda rel: allowed_python_path(expected_set, rel))
+        check_files(session, lambda rel: allowed_python_path(expected_set, rel) or rel.startswith(packages))
         present = check_expected_files(session, specs)
+        root = ctx.options.directory
+        extras = {spec.key: [rel for rel in exercise_files(spec, root, ctx.options.ignore_hidden)
+                             if rel not in spec.relative_files] for spec in specs}
+        present = [*present, *(rel for spec in specs for rel in extras[spec.key])]
         # Also include any other non-ignored .py files for syntax/flake8 if present
         root = ctx.options.directory
         all_py = sorted({
@@ -373,9 +413,9 @@ def python_checks(ctx: Context, specs: tuple[ExerciseSpec, ...], *,
               if p.suffix == ".py" and p.is_file() and not p.is_symlink()),
         })
         required_typed = [rel for spec in specs if spec.require_type_hints
-                          for rel in spec.relative_files if rel in present]
+                          for rel in (*spec.relative_files, *extras[spec.key]) if rel in present]
         optional_typed = [rel for spec in specs if not spec.require_type_hints
-                          for rel in spec.relative_files if rel in present]
+                          for rel in (*spec.relative_files, *extras[spec.key]) if rel in present]
 
         report.section(session.text("STYLE & TYPING", "STYLE & TYPAGE"))
         trees = check_syntax(session, all_py)
