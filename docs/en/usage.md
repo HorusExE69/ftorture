@@ -45,6 +45,7 @@ torture py02 ~/python-module-02      # python-module-02 (Garden Guardian)
 torture py03 ~/python-module-03      # python-module-03 (Data Quest)
 torture py04 ~/python-module-04      # python-module-04 (Data Archivist)
 torture py05 ~/python-module-05      # python-module-05 (Code Nexus)
+torture amazing ~/A-Maze-Ing         # A-Maze-ing
 ```
 
 | Option | Effect |

@@ -1,4 +1,4 @@
-# 🔥 ftorture — 42 tester: libft, ft_printf, get_next_line, push_swap & Python modules
+# 🔥 ftorture — 42 tester: libft, ft_printf, get_next_line, push_swap, Python modules & A-Maze-ing
 
 🇫🇷 [Version française](README.fr.md)
 
@@ -14,6 +14,7 @@ and what it reads outside its memory.
 | **ft_printf** | v12.1 | `cspdiuxX%` + bonus `-0.`, width, `# +`, ~22,000 calls compared with `printf` |
 | **get_next_line** | v14.3 | 14 `BUFFER_SIZE`s, files, stdin, pipe, `read` errors, multi-fd bonus |
 | **push_swap** | v1.2 | errors, the 4 strategies, `--bench`, 100 / 500 number thresholds, valgrind, `checker` bonus |
+| **A-Maze-ing** (`amazing`) | v2.3 | the output file of many configs judged (walls, connectivity, 42, no 3x3, shortest path, perfect / Pac-Man), config errors, Makefile, `mazegen` package, flake8, mypy |
 | **py00** (`python-module-00`) | v3.0 | *Growing Code*: `ex0`–`ex7`, I/O, recursion, type annotations, `flake8`, `mypy --strict`, AST checks |
 | **py01** (`python-module-01`) | v3.2 | *Code Cultivation*: `ex0`–`ex6`, OOP, encapsulation, inheritance, `flake8`, `mypy --strict`, AST checks |
 | **py02** (`python-module-02`) | v3.0 | *Garden Guardian*: `ex0`–`ex4`, exceptions (`try`/`except`/`finally`, `raise`, custom exceptions), `flake8`, `mypy --strict`, AST checks |
@@ -66,6 +67,7 @@ Everything is in [`docs/`](docs/README.md) (English and French).
 | [get_next_line](docs/en/get_next_line.md) | every BUFFER_SIZE, the Bible, your own files (`--file`) |
 | [push_swap](docs/en/push_swap.md) | the 4 strategies, `--bench`, thresholds, official checker, bonus |
 | [Python modules](docs/en/python-modules.md) | py00 to py05: mypy --strict and annotations |
+| [A-Maze-ing](docs/en/amazing.md) | the output file judged, errors, Makefile, mazegen package |
 
 **Checks and results**
 

@@ -14,6 +14,7 @@ Chaque page existe en anglais (`en/`) et en français (`fr/`).
 | [get_next_line](en/get_next_line.md) | [get_next_line](fr/get_next_line.md) | every BUFFER_SIZE, the Bible, your own files (`--file`) |
 | [push_swap](en/push_swap.md) | [push_swap](fr/push_swap.md) | the 4 strategies, `--bench`, thresholds, official checker, bonus |
 | [Python modules](en/python-modules.md) | [Modules Python](fr/python-modules.md) | py00 to py05: mypy --strict and annotations |
+| [A-Maze-ing](en/amazing.md) | [A-Maze-ing](fr/amazing.md) | the output file judged, errors, Makefile, mazegen package |
 | [Checks](en/checks.md) | [Vérifications](fr/checks.md) | files, Makefile, norminette, includes, symbols, prototypes |
 | [Understanding failures](en/failures.md) | [Comprendre les erreurs](fr/failures.md) | `-v`, `--repro`, crashes vs the libc, legend |
 | [Valgrind](en/valgrind.md) | [Valgrind](fr/valgrind.md) | memcheck: invalid reads/writes, uninitialised values |

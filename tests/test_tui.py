@@ -84,7 +84,7 @@ class TuiTests(unittest.TestCase):
             session = self.session(tmp, ("--lang", "en", "--no-color", "--custom-tests-dir", str(manifests)))
             session.expect("[CUSTOM]")
             session.expect("q quit")
-            session.send(b"6")  # libft, printf, gnl, push_swap, PYTHON MODULES, then the custom suite
+            session.send(b"7")  # libft, printf, gnl, push_swap, PYTHON MODULES, A-MAZE-ING, then the custom suite
             session.expect("path : ")
             session.send(b"\n")
             session.expect("Enter start · q quit")

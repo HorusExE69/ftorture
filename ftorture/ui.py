@@ -85,7 +85,8 @@ class Terminal:
                     "py02": ("> your python will talk", "> ton python va parler"),
                     "py03": ("> your python will talk", "> ton python va parler"),
                     "py04": ("> your python will talk", "> ton python va parler"),
-                    "py05": ("> your python will talk", "> ton python va parler")}
+                    "py05": ("> your python will talk", "> ton python va parler"),
+                    "amazing": ("> your maze will talk", "> ton labyrinthe va parler")}
             tag = self.t(*tags.get(project.key, ("> your code will talk", "> ton code va parler")))
         self.write(f"   {self.medium}▚▚ {subtitle} ▞▞{self.reset}\n")
         self.write(f"   {self.ph}{tag}{self.reset}{self.escape('5')}{self.ph}_{self.reset}\n\n")
@@ -218,8 +219,9 @@ PYTHON = "python"      # the main-menu entry that opens the Python modules menu
 
 
 def is_python(project) -> bool:
+    """A Python module (py00...): they share one main-menu entry."""
     from .projects.python import PythonProject
-    return isinstance(project, PythonProject)
+    return isinstance(project, PythonProject) and project.key.startswith("py")
 
 
 def menu(terminal: Terminal, title: tuple[str, str], rows: list[tuple[str, str, bool]],
@@ -275,19 +277,24 @@ def choose_project(terminal: Terminal, registry: Registry):
                            "Data Archivist · ex0-ex3 · fichiers · flake8 · mypy"),
         "py05": terminal.t("Code Nexus · ex0-ex4 · ABC, Protocol, factory, strategy · flake8 · mypy",
                            "Code Nexus · ex0-ex4 · ABC, Protocol, fabrique, stratégie · flake8 · mypy"),
+        "amazing": terminal.t("maze generator · output file judged · Makefile · mazegen package",
+                              "générateur de labyrinthe · fichier de sortie jugé · Makefile · paquet mazegen"),
     }
     python = [project for project in projects if is_python(project) and not project.custom]
     # main menu: the C projects, one entry for every Python module, then custom suites
-    entries: list = [p for p in projects if not p.custom and not is_python(p)]
+    entries: list = [p for p in projects if not p.custom and not is_python(p) and p.requires_compiler]
     if python:
         entries.append(PYTHON)
+    # Python projects that are not modules (A-Maze-ing), then custom suites
+    entries += [p for p in projects if not p.custom and not is_python(p) and not p.requires_compiler]
     entries += [p for p in projects if p.custom]
 
     def row(entry) -> tuple[str, str, bool]:
         if entry == PYTHON:
             names = ", ".join(p.key for p in python)
             return ("PYTHON MODULES", terminal.t(f"{len(python)} modules · {names} ›", f"{len(python)} modules · {names} ›"), False)
-        label = entry.name if entry.custom else entry.key.upper() if entry.key != "printf" else "FT_PRINTF"
+        label = entry.name if entry.custom else {"printf": "FT_PRINTF", "amazing": "A-MAZE-ING"}.get(
+            entry.key, entry.key.upper())
         return (label, ("[CUSTOM] " if entry.custom else "") + descriptions.get(entry.key, entry.name), entry.custom)
 
     note = terminal.t(f"(current directory: {guess.key} detected)",

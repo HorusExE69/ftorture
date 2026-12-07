@@ -637,3 +637,142 @@ class Py04Py05Tests(unittest.TestCase):
                 (root / name).rename(root / f"ex{index}" / name)
             self.assertEqual(detect(root).key, "py05")
             self.assertEqual(main(["py05", str(root), "-f", "ex0,ex1,ex2", "--no-color", "--no-cache"]), 0)
+
+
+class AmazingTests(unittest.TestCase):
+    """A-Maze-ing: the output-file judge follows the subject's rules."""
+
+    @staticmethod
+    def perfect(width: int, height: int, seed: int = 1) -> list[list[int]]:
+        import random
+        rng = random.Random(seed)
+        grid = [[15] * width for _ in range(height)]
+        seen, stack = {(0, 0)}, [(0, 0)]
+        steps = ((-1, 0, 1, 4), (0, 1, 2, 8), (1, 0, 4, 1), (0, -1, 8, 2))
+        while stack:
+            r, c = stack[-1]
+            options = [(r + dr, c + dc, a, b) for dr, dc, a, b in steps
+                       if 0 <= r + dr < height and 0 <= c + dc < width and (r + dr, c + dc) not in seen]
+            if not options:
+                stack.pop()
+                continue
+            nr, nc, a, b = rng.choice(options)
+            grid[r][c] &= ~a
+            grid[nr][nc] &= ~b
+            seen.add((nr, nc))
+            stack.append((nr, nc))
+        return grid
+
+    def judge(self, grid, perfect=True, path=None, says_42=True):
+        from ftorture.projects.amazing import Maze, judge
+        height, width = len(grid), len(grid[0])
+        maze = Maze(grid, (0, 0), (height - 1, width - 1), "")
+        region = maze.region((0, 0))
+        if path is None:   # the shortest path, rebuilt from the distances
+            row, col, letters = height - 1, width - 1, []
+            back = {(-1, 0): "S", (1, 0): "N", (0, -1): "E", (0, 1): "W"}
+            while (row, col) != (0, 0):
+                for (dr, dc), letter in back.items():
+                    prev = (row + dr, col + dc)
+                    if prev in region and region[prev] == region[(row, col)] - 1 and (row, col) in maze.passages(*prev):
+                        letters.append(letter)
+                        row, col = prev
+                        break
+            path = "".join(reversed(letters))
+        maze.path = path
+        return judge(maze, width, height, (0, 0), (width - 1, height - 1), perfect, says_42)[0]
+
+    def test_valid_perfect_maze(self):
+        self.assertEqual(self.judge(self.perfect(6, 5)), [])
+
+    def test_each_rule_is_caught(self):
+        grid = self.perfect(6, 5)
+        loop = [row[:] for row in grid]
+        r, c = next((r, c) for r in range(5) for c in range(5) if loop[r][c] & 2)
+        loop[r][c] &= ~2
+        loop[r][c + 1] &= ~8
+        broken = [row[:] for row in grid]
+        r, c = next((r, c) for r in range(5) for c in range(5) if broken[r][c] & 2)
+        broken[r][c] &= ~2                     # only one side of the wall
+        border = [row[:] for row in grid]
+        border[0][3] &= ~1
+        for name, problems in (("loop", self.judge(loop)), ("incoherent", self.judge(broken)),
+                               ("border", self.judge(border)), ("path", self.judge(grid, path="E")),
+                               ("42", self.judge(grid, says_42=False)),
+                               ("pacman on a perfect maze", self.judge(grid, perfect=False))):
+            with self.subTest(name):
+                self.assertNotEqual(problems, [])
+
+    def test_open_3x3_area(self):
+        grid = [[15] * 5 for _ in range(5)]
+        for r in range(5):
+            for c in range(5):
+                walls = 0
+                walls |= 1 if r == 0 else 0
+                walls |= 4 if r == 4 else 0
+                walls |= 8 if c == 0 else 0
+                walls |= 2 if c == 4 else 0
+                grid[r][c] = walls
+        self.assertTrue(any("3x3" in p for p in self.judge(grid, perfect=False)))
+
+    def test_parse_format(self):
+        from ftorture.projects.amazing import parse
+        self.assertTrue(parse("9A\nC3\n\n0,0\n1,1\nES")[1])               # no final \n
+        self.assertTrue(parse("9A\nC3\n0,0\n1,1\nES\n")[1])              # no empty line
+        self.assertTrue(parse("9A\nCX\n\n0,0\n1,1\nES\n")[1])            # not hex
+        maze, problems = parse("9A\nC3\n\n0,0\n1,1\nES\n")
+        self.assertEqual(problems, [])
+        self.assertEqual((maze.entry, maze.exit, maze.path), ((0, 0), (1, 1), "ES"))
+
+    def test_registry(self):
+        self.assertEqual(find("amazing").key, "amazing")
+        self.assertEqual(find("a-maze-ing").key, "amazing")
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "a_maze_ing.py").touch()
+            self.assertEqual(detect(Path(tmp)).key, "amazing")
+
+    def test_end_to_end_with_a_small_generator(self):
+        program = '''import random, sys
+from collections import deque
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 a_maze_ing.py config.txt"); return
+    try:
+        conf = dict(l.strip().split("=", 1) for l in open(sys.argv[1]) if "=" in l and not l.startswith("#"))
+        w, h = int(conf["WIDTH"]), int(conf["HEIGHT"])
+        ex, ey = map(int, conf["ENTRY"].split(",")); xx, xy = map(int, conf["EXIT"].split(","))
+        if w < 2 or h < 2 or (ex, ey) == (xx, xy) or not (0 <= ex < w and 0 <= xx < w and 0 <= ey < h and 0 <= xy < h):
+            raise ValueError("impossible parameters")
+        if conf["PERFECT"] not in ("True", "False"):
+            raise ValueError("PERFECT must be True or False")
+    except (OSError, KeyError, ValueError) as error:
+        print(f"Error: {error}"); return
+    rng = random.Random(int(conf.get("SEED", "1")))
+    g = [[15] * w for _ in range(h)]
+    steps = ((-1, 0, 1, 4, "N"), (0, 1, 2, 8, "E"), (1, 0, 4, 1, "S"), (0, -1, 8, 2, "W"))
+    seen, stack = {(0, 0)}, [(0, 0)]
+    while stack:
+        r, c = stack[-1]
+        opts = [(r + a, c + b, x, y) for a, b, x, y, _ in steps if 0 <= r + a < h and 0 <= c + b < w and (r + a, c + b) not in seen]
+        if not opts:
+            stack.pop(); continue
+        nr, nc, x, y = rng.choice(opts); g[r][c] &= ~x; g[nr][nc] &= ~y; seen.add((nr, nc)); stack.append((nr, nc))
+    prev = {(ey, ex): None}; q = deque([(ey, ex)])
+    while q:
+        r, c = q.popleft()
+        for a, b, x, _, letter in steps:
+            if not g[r][c] & x and (r + a, c + b) not in prev:
+                prev[(r + a, c + b)] = (r, c, letter); q.append((r + a, c + b))
+    path, cell = "", (xy, xx)
+    while prev[cell]:
+        r, c, letter = prev[cell]; path = letter + path; cell = (r, c)
+    print("the maze is too small for the 42 pattern")
+    with open(conf["OUTPUT_FILE"], "w") as f:
+        f.write("\\n".join("".join("%X" % v for v in row) for row in g) + f"\\n\\n{ex},{ey}\\n{xx},{xy}\\n{path}\\n")
+main()
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "a_maze_ing.py").write_text(program)
+            self.assertEqual(main(["amazing", tmp, "--no-checks", "-f", "errors,perfect", "--no-color",
+                                   "--no-cache"]), 0)
+            self.assertEqual(main(["amazing", tmp, "--no-checks", "-f", "pacman", "--no-color", "--no-cache"]), 1)
