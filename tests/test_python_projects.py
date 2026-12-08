@@ -652,6 +652,9 @@ class Py04Py05Tests(unittest.TestCase):
                 shutil.rmtree(root / name) if (root / name).is_dir() else (root / name).unlink()
             # the older subject: only ex0-ex2, and nothing missing
             self.assertEqual([s.key for s in PROJECT.layout(root).suites], ["ex0", "ex1", "ex2"])
+            self.assertEqual(PROJECT.layout(root).subject, "3.1")
+            self.assertIn("eval", PROJECT.layout(root).specs[0].authorized)
+            self.assertNotIn("eval", PROJECT.specs[0].authorized)
             self.assertEqual(main(["py05", str(root), "--no-color", "--no-cache"]), 0)
 
 

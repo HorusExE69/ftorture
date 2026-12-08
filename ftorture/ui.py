@@ -440,7 +440,9 @@ def interactive(options: Options, registry: Registry | None = None):
 
 def run_header(project, options: Options) -> None:
     terminal = Terminal(options.lang, options.no_color)
-    terminal.banner(project)
+    # py05: the subject version follows the layout of the folder
+    layout = getattr(project, "layout", None)
+    terminal.banner(layout(options.directory) if layout and options.directory else project)
     mode = terminal.t("strict (-s): ▲ count as errors", "strict (-s) : les ▲ comptent comme erreurs") if options.speculative else terminal.t(
         "normal: ▲ are warnings (-s to count them)", "normal : ▲ = avertissements (-s pour les compter)")
     if options.chill:

@@ -48,6 +48,6 @@ plugin, factories that expose no concrete entity, a capability that is not a Cre
 `transform()` / `revert()` changing `attack()`, strategies chosen by `is_valid()`, a
 dedicated exception for an invalid pair.
 
-The older version of the subject had only three exercises, in `ex0/` `ex1/` `ex2/`
-folders: in that layout only ex0–ex2 are required, and ex3 / ex4 are tested only when
-they are there.
+The older version of the subject (v3.1) had only three exercises, in `ex0/` `ex1/` `ex2/`
+folders, with every builtin allowed: in that layout only ex0–ex2 are required (ex3 / ex4
+are tested only when they are there) and `eval()` / `exec()` are accepted.

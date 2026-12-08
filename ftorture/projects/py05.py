@@ -8,8 +8,9 @@ tested by battle.py and capacitor.py, ex4 the ex4/ package (abstract
 strategy) tested by tournament.py.
 
 The subject puts ex0-ex2 at the root of the repository. The older version
-of the subject had ex0/ ex1/ ex2/ folders and only those three exercises:
-in that layout ex3 and ex4 are tested only when they are there. Only abc and typing may be imported
+of the subject (v3.1) had ex0/ ex1/ ex2/ folders, only those three exercises
+and every builtin: in that layout ex3 and ex4 are tested only when they are
+there, and eval() / exec() are allowed. Only abc and typing may be imported
 (plus your own ex3 / ex4 packages); every builtin but eval() and exec().
 The deliberate ingest() of invalid data gives a mypy [arg-type] error the
 subject asks to keep: it is accepted in ex0-ex2. The tests use your classes
@@ -575,7 +576,9 @@ _BASE = PythonProject(key="py05", name="python-module-05", header="", subject="1
                       aliases=("python05", "python-module-05", "code_nexus"),
                       specs=_specs(ROOT_LAYOUT), suites=_suites(ROOT_LAYOUT), check_naming_conventions=True)
 _FULL = replace(_BASE, specs=_specs(FOLDER_LAYOUT), suites=_suites(FOLDER_LAYOUT))
-# the older subject: ex0/ ex1/ ex2/ folders, no ex3 / ex4
-_OLD = replace(_FULL, specs=_FULL.specs[:3], suites=_FULL.suites[:3])
+# the older subject (v3.1, "Polymorphic Data Streams in the Digital Matrix"):
+# ex0/ ex1/ ex2/ folders, no ex3 / ex4, and every builtin (eval and exec too)
+_OLD = replace(_FULL, subject="3.1", suites=_FULL.suites[:3],
+               specs=tuple(replace(spec, authorized=BUILTIN_NAMES) for spec in _FULL.specs[:3]))
 PROJECT = Py05Project(**{f: getattr(_BASE, f) for f in _BASE.__dataclass_fields__},
                       folders=_OLD, folders_full=_FULL)

@@ -49,6 +49,6 @@ plugin JSON valide, des fabriques qui n'exposent aucune entité concrète, une c
 n'est pas une Creature, `transform()` / `revert()` qui changent `attack()`, des stratégies
 choisies par `is_valid()`, une exception dédiée pour une paire invalide.
 
-L'ancienne version du sujet n'avait que trois exercices, dans des dossiers `ex0/` `ex1/`
-`ex2/` : avec ce rangement, seuls ex0 à ex2 sont exigés, et ex3 / ex4 ne sont testés que
-s'ils sont là.
+L'ancienne version du sujet (v3.1) n'avait que trois exercices, dans des dossiers `ex0/`
+`ex1/` `ex2/`, avec tous les builtins autorisés : avec ce rangement, seuls ex0 à ex2 sont
+exigés (ex3 / ex4 ne sont testés que s'ils sont là) et `eval()` / `exec()` sont acceptés.
