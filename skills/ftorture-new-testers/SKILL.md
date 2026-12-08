@@ -49,7 +49,7 @@ Reuse `check_files(session, allowed_predicate)`, `check_readme`, `check_norm`, `
 
 ## Add a Python project tester
 
-42 Python modules (`py00` to `py05`…) use the native Python test framework instead of the C engine:
+42 Python modules (`py00` to `py05b`…) use the native Python test framework instead of the C engine:
 
 1. Define `SPECS: tuple[ExerciseSpec, ...]` in `ftorture/projects/<key>.py` describing each exercise's directory, expected `.py` files, authorized built-ins (`frozenset[str]`), `allowed_imports`, `allow_classes`, `allow_main_block`, `require_main_block`, and `require_type_hints`.
 2. Define `SUITES: tuple[PySuite, ...]` with `PyTestCase` entries. Always execute student code in isolated child `python3` subprocesses via `eval_module_code`, `expect_json_outcome`, or `run_script_file` from `ftorture/projects/python.py`: they set `PYTHONDONTWRITEBYTECODE=1` (never polluting student folders with `__pycache__`), use `start_new_session=True` for clean timeout/Ctrl-C teardown, and load modules via `importlib.util.spec_from_file_location`.

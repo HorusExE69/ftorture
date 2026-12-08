@@ -3,7 +3,7 @@
 ← [Documentation](../README.md) · 🇫🇷 [Version française](../fr/python-modules.md)
 
 Typing is checked like with `mypy --strict`: **`mypy --strict`** on the exercise files (✘
-where the subject requires typing: all of py01 to py05, py00's `ex7`; ▲ elsewhere; in py02's `ex2`
+where the subject requires typing: all of py01 to py05b, py00's `ex7`; ▲ elsewhere; in py02's `ex2`
 the `[operator]` error of the `"abc" + 1` the subject asks for is accepted), and, even
 without mypy installed, an annotation check: every function (methods and nested functions
 included) has typed parameters and a return type, and a generic type has its parameters
@@ -51,3 +51,26 @@ dedicated exception for an invalid pair.
 The older version of the subject (v3.1) had only three exercises, in `ex0/` `ex1/` `ex2/`
 folders, with every builtin allowed: in that layout only ex0–ex2 are required (ex3 / ex4
 are tested only when they are there) and `eval()` / `exec()` are accepted.
+
+## py05b · The Codex
+
+- **ex0**: `ex0/construct.py` runs twice, with the global interpreter and inside a fresh
+  `python3 -m venv lab_env` (as after `source lab_env/bin/activate`). Outside: the
+  instructions (`python3 -m venv`, `activate`) and the current Python. Inside: the name
+  `lab_env`, its path and its `site-packages`. `ex0/loading.py` runs in that empty venv:
+  no crash, the missing reagents named with the pip and Poetry commands; when your machine
+  has the declared reagents, it also runs with them and must show their versions.
+  `requirements.txt` and `pyproject.toml` must declare the same reagents.
+- **ex1**: `ex1/oracle.py` runs on a copy of `ex1/` (your own `.env` is never used) with
+  no configuration (it must warn, not crash), with a `.env` written by the tester (its
+  values must show), and with variables in the environment, which must win over `.env`
+  (`load_dotenv(override=True)` is an error). `.gitignore` must ignore `.env`,
+  `.env.example` must list the five variables. ▲: development and production must look
+  different, and the secrets must not be printed.
+- **ex2–ex4**: the package tree is imported from the root, as your scripts do: the exact
+  strings of the elements, potions and `lead_to_gold()`, `import alchemy` exposes
+  `create_air` but not `create_earth`, `recipes.py` has an absolute and a relative import,
+  each script uses the import form the subject asks for, the light pair works in any import
+  order, the dark pair fails with a circular `ImportError`. `sys.path` must never be
+  modified. The examples' exact wording is a ▲; the `[attr-defined]` mypy error of
+  `ft_alembic_1.py` is accepted.

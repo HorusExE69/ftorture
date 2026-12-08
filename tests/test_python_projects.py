@@ -658,6 +658,65 @@ class Py04Py05Tests(unittest.TestCase):
             self.assertEqual(main(["py05", str(root), "--no-color", "--no-cache"]), 0)
 
 
+class Py05bTests(unittest.TestCase):
+    """The Codex: venv, reagents, .env, and the alchemy package tree."""
+
+    @staticmethod
+    def copy(tmp: str, changes: dict[str, tuple[str, str]] | None = None) -> Path:
+        root = Path(tmp) / "codex"
+        shutil.copytree(FIXTURES / "py05b", root)
+        for rel, (old, new) in (changes or {}).items():
+            path = root / rel
+            text = path.read_text()
+            assert old in text, (rel, old)
+            path.write_text(text.replace(old, new))
+        return root
+
+    def test_registry_and_detection(self):
+        self.assertEqual(find("py05b").key, "py05b")
+        self.assertEqual(find("python-module-05b").key, "py05b")
+        self.assertEqual(detect(FIXTURES / "py05b").key, "py05b")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.copy(tmp)
+            (root / "ft_alembic_2.py").write_text("")       # python-module-06 has ft_alembic_0..5
+            self.assertNotEqual(getattr(detect(root), "key", None), "py05b")
+
+    def test_good_submission_passes(self):
+        with tempfile.TemporaryDirectory(prefix="codex good ") as tmp:
+            root = self.copy(tmp)
+            self.assertEqual(main(["py05b", str(root), "--lang", "en", "--no-color", "--no-cache"]), 0)
+            self.assertFalse((root / "ex1/.env").exists())           # the oracle ran on a copy
+            self.assertEqual(list(root.rglob("__pycache__")), [])
+
+    def test_each_mistake_is_caught(self):
+        cases = {
+            "venv not detected": ("ex0", {"ex0/construct.py": ("return sys.prefix != sys.base_prefix",
+                                                               "return False")}),
+            "crash without reagents": ("ex0", {"ex0/loading.py": ("except ImportError:", "except KeyError:")}),
+            "pip and Poetry differ": ("ex0", {"ex0/pyproject.toml": ('numpy = ">=1.24"\n', "")}),
+            ".env wins over the environment": ("ex1", {"ex1/oracle.py": ("load_dotenv()",
+                                                                         "load_dotenv(override=True)")}),
+            ".env not ignored": ("ex1", {"ex1/.gitignore": (".env", "*.log")}),
+            "create_earth exposed": ("ex2", {"alchemy/__init__.py": ("import create_air",
+                                                                     "import create_air, create_earth")}),
+            "sys.path modified": ("ex2", {"ft_alembic_0.py": ("import elements",
+                                                              "import sys\nsys.path.append('.')\nimport elements")}),
+            "no relative import": ("ex3", {"alchemy/transmutation/recipes.py": ("from ..elements",
+                                                                                "from alchemy.elements")}),
+            "wrong potion": ("ex3", {"alchemy/potions.py": ("and '{create_air()}'", "and '{create_earth()}'")}),
+            "case sensitive": ("ex4", {"alchemy/grimoire/light_validator.py": ("ingredients.lower()",
+                                                                               "ingredients")}),
+            "dark pair survives": ("ex4", {"alchemy/grimoire/dark_validator.py": (
+                "from .dark_spellbook import dark_spell_allowed_ingredients",
+                "def dark_spell_allowed_ingredients() -> list[str]:\n    return ['bats']")}),
+        }
+        for name, (exercise, change) in cases.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                root = self.copy(tmp, change)
+                self.assertEqual(main(["py05b", str(root), "-f", exercise, "--no-checks", "--no-color",
+                                       "--no-cache"]), 1)
+
+
 class AmazingTests(unittest.TestCase):
     """A-Maze-ing: the output-file judge follows the subject's rules."""
 

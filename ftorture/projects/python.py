@@ -44,9 +44,12 @@ class PySuite:
 
 def run_python_subprocess(ctx: Context, args: list[str], *, cwd: Path,
                           stdin: str | None = None, timeout: int = 5,
-                          extra_env: dict[str, str] | None = None) -> tuple[int, str, str]:
+                          extra_env: dict[str, str] | None = None,
+                          drop_env: tuple[str, ...] = ()) -> tuple[int, str, str]:
     """Run a Python child in its own process group without writing __pycache__."""
     env = {**ctx.env, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONIOENCODING": "utf-8"}
+    for name in drop_env:
+        env.pop(name, None)
     if extra_env:
         env.update(extra_env)
     with subprocess.Popen(

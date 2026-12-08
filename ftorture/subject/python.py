@@ -407,7 +407,7 @@ def python_checks(ctx: Context, specs: tuple[ExerciseSpec, ...], *,
         # Also include any other non-ignored .py files for syntax/flake8 if present
         root = ctx.options.directory
         all_py = sorted({
-            *present,
+            *(rel for rel in present if rel.endswith(".py")),
             *(p.relative_to(root).as_posix()
               for p in project_files(root, ignore_hidden=ctx.options.ignore_hidden)
               if p.suffix == ".py" and p.is_file() and not p.is_symlink()),
@@ -419,7 +419,11 @@ def python_checks(ctx: Context, specs: tuple[ExerciseSpec, ...], *,
 
         report.section(session.text("STYLE & TYPING", "STYLE & TYPAGE"))
         trees = check_syntax(session, all_py)
-        check_flake8(session, present)
+        # files the subject asks for that are not Python (requirements.txt, .env.example…)
+        present_py = [rel for rel in present if rel.endswith(".py")]
+        required_typed = [rel for rel in required_typed if rel.endswith(".py")]
+        optional_typed = [rel for rel in optional_typed if rel.endswith(".py")]
+        check_flake8(session, present_py)
         check_mypy(session, required_typed, optional_typed,
                    {rel: spec.mypy_expected for spec in specs if spec.mypy_expected for rel in spec.relative_files})
         check_type_annotations(session, trees, required_typed, optional_typed)

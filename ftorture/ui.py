@@ -86,6 +86,7 @@ class Terminal:
                     "py03": ("> your python will talk", "> ton python va parler"),
                     "py04": ("> your python will talk", "> ton python va parler"),
                     "py05": ("> your python will talk", "> ton python va parler"),
+                    "py05b": ("> your python will talk", "> ton python va parler"),
                     "amazing": ("> your maze will talk", "> ton labyrinthe va parler")}
             tag = self.t(*tags.get(project.key, ("> your code will talk", "> ton code va parler")))
         self.write(f"   {self.medium}▚▚ {subtitle} ▞▞{self.reset}\n")
@@ -275,8 +276,10 @@ def choose_project(terminal: Terminal, registry: Registry):
                            "Data Quest · ex0-ex6 · collections · flake8 · mypy"),
         "py04": terminal.t("Data Archivist · ex0-ex3 · files · flake8 · mypy",
                            "Data Archivist · ex0-ex3 · fichiers · flake8 · mypy"),
-        "py05": terminal.t("Code Nexus · ex0-ex4 · ABC, Protocol, factory, strategy · flake8 · mypy",
-                           "Code Nexus · ex0-ex4 · ABC, Protocol, fabrique, stratégie · flake8 · mypy"),
+        "py05": terminal.t("Code Nexus · ex0-ex4 (v3.1: ex0-ex2) · ABC, Protocol, factory · mypy",
+                           "Code Nexus · ex0-ex4 (v3.1 : ex0-ex2) · ABC, Protocol, fabrique · mypy"),
+        "py05b": terminal.t("The Codex · ex0-ex4 · venv, Poetry, .env, packages, imports · mypy",
+                            "The Codex · ex0-ex4 · venv, Poetry, .env, packages, imports · mypy"),
         "amazing": terminal.t("maze generator · output file judged · Makefile · mazegen package",
                               "générateur de labyrinthe · fichier de sortie jugé · Makefile · paquet mazegen"),
     }

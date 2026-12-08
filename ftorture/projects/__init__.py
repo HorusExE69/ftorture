@@ -12,9 +12,10 @@ from .py02 import PROJECT as PY02
 from .py03 import PROJECT as PY03
 from .py04 import PROJECT as PY04
 from .py05 import PROJECT as PY05
+from .py05b import PROJECT as PY05B
 from .amazing import PROJECT as AMAZING
 
-PROJECTS: tuple[Project, ...] = (LIBFT, PRINTF, GNL, PUSH_SWAP, PY00, PY01, PY02, PY03, PY04, PY05, AMAZING)
+PROJECTS: tuple[Project, ...] = (LIBFT, PRINTF, GNL, PUSH_SWAP, PY00, PY01, PY02, PY03, PY04, PY05, PY05B, AMAZING)
 
 
 def find(name: str) -> Project | None:

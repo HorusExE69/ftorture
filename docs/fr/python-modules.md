@@ -3,7 +3,7 @@
 ← [Documentation](../README.md) · 🇬🇧 [English version](../en/python-modules.md)
 
 Le typage est vérifié comme avec `mypy --strict` : **`mypy --strict`** sur les fichiers
-des exercices (✘ là où le sujet impose le typage : tout py01 à py05, `ex7` de py00 ; ▲ ailleurs ;
+des exercices (✘ là où le sujet impose le typage : tout py01 à py05b, `ex7` de py00 ; ▲ ailleurs ;
 dans `ex2` de py02, l'erreur `[operator]` du `"abc" + 1` voulu par le sujet est acceptée),
 et, même sans mypy installé, une vérification des annotations : chaque fonction (méthodes
 et fonctions imbriquées comprises) a ses paramètres et son retour typés, et un type
@@ -52,3 +52,26 @@ choisies par `is_valid()`, une exception dédiée pour une paire invalide.
 L'ancienne version du sujet (v3.1) n'avait que trois exercices, dans des dossiers `ex0/`
 `ex1/` `ex2/`, avec tous les builtins autorisés : avec ce rangement, seuls ex0 à ex2 sont
 exigés (ex3 / ex4 ne sont testés que s'ils sont là) et `eval()` / `exec()` sont acceptés.
+
+## py05b · The Codex
+
+- **ex0** : `ex0/construct.py` est lancé deux fois, avec l'interpréteur global et dans un
+  `python3 -m venv lab_env` tout neuf (comme après `source lab_env/bin/activate`). Dehors :
+  les instructions (`python3 -m venv`, `activate`) et le Python courant. Dedans : le nom
+  `lab_env`, son chemin et son `site-packages`. `ex0/loading.py` est lancé dans ce venv
+  vide : pas de crash, les réactifs manquants nommés avec les commandes pip et Poetry ;
+  si ta machine a les réactifs déclarés, il est aussi lancé avec eux et doit afficher leurs
+  versions. `requirements.txt` et `pyproject.toml` doivent déclarer les mêmes réactifs.
+- **ex1** : `ex1/oracle.py` est lancé sur une copie de `ex1/` (ton `.env` n'est jamais
+  utilisé) sans configuration (il doit avertir, pas planter), avec un `.env` écrit par le
+  testeur (ses valeurs doivent s'afficher), et avec des variables d'environnement, qui
+  doivent l'emporter sur `.env` (`load_dotenv(override=True)` est une erreur). `.gitignore`
+  doit ignorer `.env`, `.env.example` doit lister les cinq variables. ▲ : développement et
+  production doivent se voir, et les secrets ne doivent pas être affichés.
+- **ex2–ex4** : l'arborescence est importée depuis la racine, comme le font tes scripts :
+  les chaînes exactes des éléments, des potions et de `lead_to_gold()`, `import alchemy`
+  expose `create_air` mais pas `create_earth`, `recipes.py` a un import absolu et un
+  relatif, chaque script utilise la forme d'import demandée, la paire light marche dans
+  tous les ordres d'import, la paire dark échoue sur un `ImportError` circulaire.
+  `sys.path` ne doit jamais être modifié. Le texte exact des exemples est un ▲ ; l'erreur
+  mypy `[attr-defined]` de `ft_alembic_1.py` est acceptée.
