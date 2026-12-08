@@ -39,8 +39,7 @@ renvoie `(bool, str)` en lecture et en écriture (l'action d'écriture est trouv
 ## py05 · Code Nexus
 
 `data_processor.py`, `data_stream.py`, `data_pipeline.py` à la racine, comme le demande le
-sujet (l'ancien rangement `ex0/` `ex1/` `ex2/` est accepté aussi), les packages `ex3/` et
-`ex4/` avec `battle.py`, `capacitor.py` et `tournament.py`. Seuls `abc` et `typing` peuvent
+sujet, les packages `ex3/` et `ex4/` avec `battle.py`, `capacitor.py` et `tournament.py`. Seuls `abc` et `typing` peuvent
 être importés (plus tes packages en `ex3`/`ex4`) ; tous les builtins sauf `eval()` /
 `exec()`. L'`ingest()` invalide voulu par le sujet donne une erreur mypy `[arg-type]` : elle
 est acceptée. Les tests utilisent tes classes : méthodes abstraites, `validate()` sur des
@@ -49,3 +48,7 @@ le routage du flux, `output_pipeline()` avec un plugin en duck typing, un plugin
 plugin JSON valide, des fabriques qui n'exposent aucune entité concrète, une capacité qui
 n'est pas une Creature, `transform()` / `revert()` qui changent `attack()`, des stratégies
 choisies par `is_valid()`, une exception dédiée pour une paire invalide.
+
+L'ancienne version du sujet n'avait que trois exercices, dans des dossiers `ex0/` `ex1/`
+`ex2/` : avec ce rangement, seuls ex0 à ex2 sont exigés, et ex3 / ex4 ne sont testés que
+s'ils sont là.

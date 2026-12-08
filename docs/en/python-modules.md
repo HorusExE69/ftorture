@@ -37,7 +37,7 @@ action is found by trying `"w"`, `"write"`, `1`…). The exact wording of the ex
 ## py05 · Code Nexus
 
 `data_processor.py`, `data_stream.py`, `data_pipeline.py` at the root, as the subject
-asks (an older `ex0/` `ex1/` `ex2/` layout is accepted too), `ex3/` and `ex4/` packages
+asks, `ex3/` and `ex4/` packages
 with `battle.py`, `capacitor.py` and `tournament.py`. Only `abc` and `typing` may be
 imported (plus your own packages in `ex3`/`ex4`); every builtin but `eval()` / `exec()`.
 The deliberate invalid `ingest()` gives a mypy `[arg-type]` error the subject asks to keep:
@@ -47,3 +47,7 @@ stream routing, `output_pipeline()` with a duck-typed plugin, a CSV and a valid 
 plugin, factories that expose no concrete entity, a capability that is not a Creature,
 `transform()` / `revert()` changing `attack()`, strategies chosen by `is_valid()`, a
 dedicated exception for an invalid pair.
+
+The older version of the subject had only three exercises, in `ex0/` `ex1/` `ex2/`
+folders: in that layout only ex0–ex2 are required, and ex3 / ex4 are tested only when
+they are there.

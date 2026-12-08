@@ -7,8 +7,9 @@ package (abstract factory + a transform capability that is not a Creature)
 tested by battle.py and capacitor.py, ex4 the ex4/ package (abstract
 strategy) tested by tournament.py.
 
-The subject puts ex0-ex2 at the root of the repository; an older layout with
-ex0/ ex1/ ex2/ folders is accepted too. Only abc and typing may be imported
+The subject puts ex0-ex2 at the root of the repository. The older version
+of the subject had ex0/ ex1/ ex2/ folders and only those three exercises:
+in that layout ex3 and ex4 are tested only when they are there. Only abc and typing may be imported
 (plus your own ex3 / ex4 packages); every builtin but eval() and exec().
 The deliberate ingest() of invalid data gives a mypy [arg-type] error the
 subject asks to keep: it is accepted in ex0-ex2. The tests use your classes
@@ -541,13 +542,18 @@ FOLDER_LAYOUT = {"ex0": "ex0", "ex1": "ex1", "ex2": "ex2"}
 
 @dataclass(frozen=True)
 class Py05Project(PythonProject):
-    """Picks the layout of the folder: the subject's (ex0-ex2 at the root) or
-    the older one (ex0/ ex1/ ex2/ folders)."""
+    """Picks the layout of the folder: the subject's (ex0-ex4, ex0-ex2 at the
+    root) or the older one (ex0/ ex1/ ex2/ folders, three exercises; ex3 and
+    ex4 only when the folder has them)."""
     folders: PythonProject | None = None
+    folders_full: PythonProject | None = None
 
     def layout(self, directory: Path) -> PythonProject:
         if self.folders and not (directory / "data_processor.py").is_file() \
-                and (directory / "ex0/data_processor.py").is_file():
+                and any((directory / f"ex{n}").is_dir() for n in range(3)):
+            later = ("ex3", "ex4", "battle.py", "capacitor.py", "tournament.py")
+            if self.folders_full and any((directory / name).exists() for name in later):
+                return self.folders_full
             return self.folders
         return self
 
@@ -568,5 +574,8 @@ class Py05Project(PythonProject):
 _BASE = PythonProject(key="py05", name="python-module-05", header="", subject="1.0",
                       aliases=("python05", "python-module-05", "code_nexus"),
                       specs=_specs(ROOT_LAYOUT), suites=_suites(ROOT_LAYOUT), check_naming_conventions=True)
+_FULL = replace(_BASE, specs=_specs(FOLDER_LAYOUT), suites=_suites(FOLDER_LAYOUT))
+# the older subject: ex0/ ex1/ ex2/ folders, no ex3 / ex4
+_OLD = replace(_FULL, specs=_FULL.specs[:3], suites=_FULL.suites[:3])
 PROJECT = Py05Project(**{f: getattr(_BASE, f) for f in _BASE.__dataclass_fields__},
-                      folders=replace(_BASE, specs=_specs(FOLDER_LAYOUT), suites=_suites(FOLDER_LAYOUT)))
+                      folders=_OLD, folders_full=_FULL)
