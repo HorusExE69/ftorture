@@ -29,6 +29,8 @@ class DataProcessor(ABC):
 
     def output(self) -> tuple[int, str]:
         """The oldest item with its rank."""
+        if not self._items:
+            raise IndexError("no data left on this processor")
         return self._items.pop(0)
 
 

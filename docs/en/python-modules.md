@@ -3,7 +3,7 @@
 ← [Documentation](../README.md) · 🇫🇷 [Version française](../fr/python-modules.md)
 
 Typing is checked like with `mypy --strict`: **`mypy --strict`** on the exercise files (✘
-where the subject requires typing: all of py01 to py05b, py00's `ex7`; ▲ elsewhere; in py02's `ex2`
+where the subject requires typing: all of py01 to py06b, py00's `ex7`; ▲ elsewhere; in py02's `ex2`
 the `[operator]` error of the `"abc" + 1` the subject asks for is accepted), and, even
 without mypy installed, an annotation check: every function (methods and nested functions
 included) has typed parameters and a return type, and a generic type has its parameters
@@ -34,7 +34,10 @@ stderr only in `ex2` (and no `input()` there), `with` forbidden before `ex3`, `c
 called, and `secure_archive()` returning `(bool, str)` for read and write (the write
 action is found by trying `"w"`, `"write"`, `1`…). The exact wording of the examples is a ▲.
 
-## py05 · Code Nexus
+## py05 · py06b · Code Nexus
+
+`python-module-06b` is the v1.0 subject described here; `python-module-05` is the v3.1
+one (see the end of this section). The key is chosen from the layout of the folder.
 
 `data_processor.py`, `data_stream.py`, `data_pipeline.py` at the root, as the subject
 asks, `ex3/` and `ex4/` packages
@@ -46,7 +49,9 @@ valid and invalid data, `ingest()` raising, `output()` oldest first with its ran
 stream routing, `output_pipeline()` with a duck-typed plugin, a CSV and a valid JSON
 plugin, factories that expose no concrete entity, a capability that is not a Creature,
 `transform()` / `revert()` changing `attack()`, strategies chosen by `is_valid()`, a
-dedicated exception for an invalid pair.
+dedicated exception for an invalid pair. ▲: `output()` on an empty processor must raise a
+clear exception (not a raw `IndexError: pop from empty list`), and the CSV plugin must quote
+a value holding a comma or a quote (`"a,b","q""u"`).
 
 The older version of the subject (v3.1) had only three exercises, in `ex0/` `ex1/` `ex2/`
 folders, with every builtin allowed: in that layout only ex0–ex2 are required (ex3 / ex4

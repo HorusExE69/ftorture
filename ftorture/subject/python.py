@@ -184,7 +184,12 @@ def check_mypy(session: CheckSession, required_files: list[str], optional_files:
         session.check("SKIP", "mypy", "mypy", "no .py file", "aucun fichier .py")
         return
     directory = session.ctx.options.directory
-    cache_dir = str(session.directory / "mypy_cache")
+    # one cache per project folder: two folders with a module of the same name
+    # (data_processor.py at the root, then in ex0/) made mypy report the
+    # other folder's path, so an error the subject asks to keep was not matched
+    import hashlib
+    folder = hashlib.sha1(str(directory.resolve()).encode()).hexdigest()[:12]
+    cache_dir = str(session.directory / "mypy_cache" / folder)
     if required_files:
         status, output = session.capture(
             ["mypy", "--strict", "--cache-dir", cache_dir, "--ignore-missing-imports", "--no-error-summary",

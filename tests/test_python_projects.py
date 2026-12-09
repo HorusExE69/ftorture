@@ -591,10 +591,26 @@ class Py04Py05Tests(unittest.TestCase):
         return root
 
     def test_registry_and_detection(self):
-        for key, name in (("py04", "python-module-04"), ("py05", "python-module-05")):
+        for key, name in (("py04", "python-module-04"), ("py05", "python-module-05"),
+                          ("py06b", "python-module-06b")):
             self.assertEqual(find(key).key, key)
             self.assertEqual(find(name).key, key)
-            self.assertEqual(detect(FIXTURES / key).key, key)
+        self.assertEqual(detect(FIXTURES / "py04").key, "py04")
+        # Code Nexus v1.0 (root files + ex3/ ex4/) is python-module-06b
+        self.assertEqual(detect(FIXTURES / "py05").key, "py06b")
+
+    def test_robustness_warnings(self):
+        cases = {
+            "raw IndexError": ("ex0", {"data_processor.py": ('            raise IndexError("no data left on this '
+                                                             'processor")\n', "            pass\n")}),
+            "unquoted CSV": ("ex2", {"data_pipeline.py": ("_cell(value) for", "value for")}),
+        }
+        for name, (exercise, change) in cases.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                root = self.copy(tmp, "py05", **change)
+                args = ["py06b", str(root), "-f", exercise, "--no-checks", "--no-color", "--no-cache"]
+                self.assertEqual(main(args), 0)                 # a ▲ only
+                self.assertEqual(main([*args, "-s"]), 1)        # counted with -s
 
     def test_good_submissions_pass(self):
         for key in ("py04", "py05"):

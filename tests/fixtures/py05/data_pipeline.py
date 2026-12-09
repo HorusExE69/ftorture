@@ -29,6 +29,8 @@ class DataProcessor(ABC):
 
     def output(self) -> tuple[int, str]:
         """The oldest item with its rank."""
+        if not self._items:
+            raise IndexError("no data left on this processor")
         return self._items.pop(0)
 
 
@@ -122,10 +124,17 @@ class ExportPlugin(Protocol):
         ...
 
 
+def _cell(value: str) -> str:
+    """A CSV field: quoted when it holds a comma, a quote or a newline."""
+    if any(char in value for char in ',"\n\r'):
+        return '"' + value.replace('"', '""') + '"'
+    return value
+
+
 class CSVPlugin:
     def process_output(self, data: list[tuple[int, str]]) -> None:
         print("CSV Output:")
-        print(",".join(value for _, value in data))
+        print(",".join(_cell(value) for _, value in data))
 
 
 class JSONPlugin:

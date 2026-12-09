@@ -3,7 +3,7 @@
 ← [Documentation](../README.md) · 🇬🇧 [English version](../en/python-modules.md)
 
 Le typage est vérifié comme avec `mypy --strict` : **`mypy --strict`** sur les fichiers
-des exercices (✘ là où le sujet impose le typage : tout py01 à py05b, `ex7` de py00 ; ▲ ailleurs ;
+des exercices (✘ là où le sujet impose le typage : tout py01 à py06b, `ex7` de py00 ; ▲ ailleurs ;
 dans `ex2` de py02, l'erreur `[operator]` du `"abc" + 1` voulu par le sujet est acceptée),
 et, même sans mypy installé, une vérification des annotations : chaque fonction (méthodes
 et fonctions imbriquées comprises) a ses paramètres et son retour typés, et un type
@@ -36,7 +36,10 @@ pas d'`input()`), `with` interdit avant `ex3`, `close()` appelé, et `secure_arc
 renvoie `(bool, str)` en lecture et en écriture (l'action d'écriture est trouvée en essayant
 `"w"`, `"write"`, `1`…). Le texte exact des exemples est un ▲.
 
-## py05 · Code Nexus
+## py05 · py06b · Code Nexus
+
+`python-module-06b` est le sujet v1.0 décrit ici ; `python-module-05` est la v3.1 (voir la
+fin de cette section). La clé est choisie d'après le rangement du dossier.
 
 `data_processor.py`, `data_stream.py`, `data_pipeline.py` à la racine, comme le demande le
 sujet, les packages `ex3/` et `ex4/` avec `battle.py`, `capacitor.py` et `tournament.py`. Seuls `abc` et `typing` peuvent
@@ -47,7 +50,10 @@ données valides et invalides, `ingest()` qui lève, `output()` du plus ancien a
 le routage du flux, `output_pipeline()` avec un plugin en duck typing, un plugin CSV et un
 plugin JSON valide, des fabriques qui n'exposent aucune entité concrète, une capacité qui
 n'est pas une Creature, `transform()` / `revert()` qui changent `attack()`, des stratégies
-choisies par `is_valid()`, une exception dédiée pour une paire invalide.
+choisies par `is_valid()`, une exception dédiée pour une paire invalide. ▲ : `output()` sur un
+processeur vide doit lever une exception claire (pas un `IndexError: pop from empty list` brut),
+et le plugin CSV doit entourer de guillemets une valeur qui contient une virgule ou un guillemet
+(`"a,b","q""u"`).
 
 L'ancienne version du sujet (v3.1) n'avait que trois exercices, dans des dossiers `ex0/`
 `ex1/` `ex2/`, avec tous les builtins autorisés : avec ce rangement, seuls ex0 à ex2 sont

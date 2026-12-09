@@ -1,4 +1,8 @@
-"""python-module-05 (Code Nexus, v1.0): abstract classes and design patterns.
+"""python-module-05 / python-module-06b (Code Nexus): abstract classes and patterns.
+
+python-module-06b is the v1.0 subject (below); python-module-05 the v3.1 one
+(ex0-ex2 only, in ex0/ ex1/ ex2/ folders). Auto-detection picks the key from
+the layout; both keys run either layout.
 
 ex0 data_processor.py (DataProcessor ABC, Numeric / Text / Log processors),
 ex1 data_stream.py (DataStream routes a mixed stream by polymorphism), ex2
@@ -296,6 +300,47 @@ for kind, ok in found.items():
 done(problems, actual='; '.join(outputs))
 """
 
+EMPTY_OUTPUT = PROCESSORS + """
+num = make('NumericProcessor')
+state, value, _ = quiet(num.output)
+raw = ('pop from empty list', 'list index out of range', 'deque', 'pop index out of range')
+if state == 'ok':
+    done([f'output() on an empty processor returned {value!r}: raise a clear exception'])
+if state in ('IndexError', 'KeyError') and any(word in value for word in raw):
+    done([f'output() on an empty processor lets a raw {state}: {value} escape: protect the stream '
+          'with a clear message'])
+done([])
+"""
+
+CSV_QUOTING = """
+import csv, io, typing
+EP = getattr(mod, 'ExportPlugin', None)
+tricky = [(0, 'a,b'), (1, 'q"u'), (2, 'x')]
+plugins = []
+for name, cls in vars(mod).items():
+    if not inspect.isclass(cls) or cls is EP or not callable(getattr(cls, 'process_output', None)):
+        continue
+    if inspect.isabstract(cls) or typing.Protocol in cls.__mro__[1:2]:
+        continue
+    state, plugin, _ = quiet(cls)
+    if state != 'ok':
+        continue
+    state, value, out = quiet(plugin.process_output, [(3, '42'), (4, '21')])
+    if any(line.strip() == '42,21' for line in out.splitlines()):
+        plugins.append((name, plugin))
+if not plugins:
+    done(['no CSV plugin found'])
+name, plugin = plugins[0]
+state, value, out = quiet(plugin.process_output, tricky)
+if state != 'ok':
+    done([f'{name}.process_output({tricky!r}) raised {state}: {value}'])
+rows = [row for line in out.splitlines() for row in csv.reader([line])]
+if ['a,b', 'q"u', 'x'] not in rows:
+    done([f'{name}: values with a comma or a quote give invalid CSV ({out.strip()!r}); quote them: '
+          '"a,b","q""u",x'], actual=out.strip())
+done([])
+"""
+
 # ---- ex3 · factories and capability ----------------------------------------
 FACTORIES = """
 import abc
@@ -500,6 +545,8 @@ def _suites(prefix: dict[str, str]) -> tuple[PySuite, ...]:
                        _module(t0, INGEST_INVALID, "ingest('foo') without validate()")),
             PyTestCase("output(): oldest first, rank", "output() : plus ancien d'abord, rang",
                        _module(t0, OUTPUT, "ingest() then output()")),
+            PyTestCase("output() on an empty processor", "output() sur un processeur vide",
+                       _module(t0, EMPTY_OUTPUT, "NumericProcessor().output()"), speculative=True),
             PyTestCase("runs without crashing", "s'exécute sans planter", _runs(t0)),
         )),
         PySuite("ex1", "ex1 · data_stream", (t1,), aliases=("1", "stream"), cases=(
@@ -513,6 +560,9 @@ def _suites(prefix: dict[str, str]) -> tuple[PySuite, ...]:
                        _module(t2, PIPELINE, "output_pipeline(3, plugin)")),
             PyTestCase("CSV and JSON plugins", "plugins CSV et JSON",
                        _module(t2, PLUGINS, "process_output([(3, '42'), (4, '21')])")),
+            PyTestCase("CSV quotes commas and quotes", "le CSV échappe virgules et guillemets",
+                       _module(t2, CSV_QUOTING, "process_output([(0, 'a,b'), (1, 'q\"u'), (2, 'x')])"),
+                       speculative=True),
             PyTestCase("runs without crashing", "s'exécute sans planter", _runs(t2)),
         )),
         PySuite("ex3", "ex3 · factories", ("ex3/__init__.py", "battle.py", "capacitor.py"), aliases=("3", "battle"),
@@ -548,6 +598,9 @@ class Py05Project(PythonProject):
     ex4 only when the folder has them)."""
     folders: PythonProject | None = None
     folders_full: PythonProject | None = None
+    # which layout auto-detection recognises: "folders" (v3.1, py05) or
+    # "root" (v1.0, py06b); an explicit key accepts both
+    detects: str = "both"
 
     def layout(self, directory: Path) -> PythonProject:
         if self.folders and not (directory / "data_processor.py").is_file() \
@@ -559,11 +612,15 @@ class Py05Project(PythonProject):
         return self
 
     def matches(self, directory: Path, *, ignore_hidden: bool = False) -> bool:
-        return PythonProject.matches(self, directory) or bool(self.folders and self.folders.matches(directory))
+        root = self.detects != "folders" and PythonProject.matches(self, directory)
+        folders = self.detects != "root" and bool(self.folders and self.folders.matches(directory)) \
+            and not (directory / "data_processor.py").is_file()
+        return bool(root or folders)
 
     def validate(self, ctx: Context) -> None:
         chosen = self.layout(ctx.options.directory)
-        PythonProject.validate(self if chosen is self else chosen, ctx)
+        # an explicit key runs either layout: only detection is restricted
+        PythonProject.validate(replace(self, detects="both") if chosen is self else chosen, ctx)
 
     def checks(self, ctx: Context) -> None:
         PythonProject.checks(self.layout(ctx.options.directory), ctx)
@@ -580,5 +637,10 @@ _FULL = replace(_BASE, specs=_specs(FOLDER_LAYOUT), suites=_suites(FOLDER_LAYOUT
 # ex0/ ex1/ ex2/ folders, no ex3 / ex4, and every builtin (eval and exec too)
 _OLD = replace(_FULL, subject="3.1", suites=_FULL.suites[:3],
                specs=tuple(replace(spec, authorized=BUILTIN_NAMES) for spec in _FULL.specs[:3]))
-PROJECT = Py05Project(**{f: getattr(_BASE, f) for f in _BASE.__dataclass_fields__},
-                      folders=_OLD, folders_full=_FULL)
+_FIELDS = {f: getattr(_BASE, f) for f in _BASE.__dataclass_fields__}
+# python-module-05 is the v3.1 subject (ex0/ ex1/ ex2/ folders) ...
+PROJECT = Py05Project(**_FIELDS, folders=_OLD, folders_full=_FULL, detects="folders")
+# ... and python-module-06b the v1.0 one (ex0-ex2 at the root, ex3/ and ex4/)
+PY06B = Py05Project(**{**_FIELDS, "key": "py06b", "name": "python-module-06b",
+                       "aliases": ("python06b", "python-module-06b")},
+                    folders=_OLD, folders_full=_FULL, detects="root")
