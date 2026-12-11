@@ -10,7 +10,7 @@ from ..subject.gnl import gnl_checks
 from ..runtime import Context, RunnerError
 
 MANDATORY_SIZES = ("1", "2", "3", "5", "7", "10", "42", "100", "1024", "9999",
-                   "100000", "10000000", "def", "0")
+                   "100000", "10000000", "def", "0", "-1")
 BONUS_SIZES = ("1", "42", "9999", "10000000")
 CUSTOM_SLOTS = 8            # other BUFFER_SIZEs in -f: src/gnl/proj.c slots bsc1..8
 FILE_MAX = 16               # --file entries: src/gnl/t_gnl_custom.c
@@ -24,8 +24,18 @@ def buffer_size(token: str) -> str | None:
     token = token.strip().lower()
     if token == "def":
         return token
-    match = re.fullmatch(r"(\d+)([km]?)", token)
-    return str(int(match.group(1)) * UNITS[match.group(2)]) if match else None
+    match = re.fullmatch(r"(-?)(\d+)([km]?)", token)
+    return str(int(match.group(1) + match.group(2)) * UNITS[match.group(3)]) if match else None
+
+
+def no_read(size: str) -> bool:
+    """BUFFER_SIZE <= 0: nothing can be read, get_next_line must return NULL."""
+    return size != "def" and int(size) <= 0
+
+
+def suite_key(size: str) -> str:
+    """bs42, bsdef, bsm1 for -1 (a C identifier: the suite's name)."""
+    return "bs" + size.replace("-", "m")
 
 
 def file_entry(token: str, base: Path) -> tuple[str, int]:
@@ -46,8 +56,8 @@ class GnlProject(Project):
             tokens = [token for token in ctx.options.functions.split(",") if token.strip()]
             unknown = [token for token in tokens if buffer_size(token) is None]
             if unknown:
-                raise RunnerError(ctx.message("Unknown BUFFER_SIZE (a number ≥ 0, 100k, 10M or def): ",
-                                              "BUFFER_SIZE inconnu (un nombre ≥ 0, 100k, 10M ou def) : ")
+                raise RunnerError(ctx.message("Unknown BUFFER_SIZE (a number, 100k, 10M or def): ",
+                                              "BUFFER_SIZE inconnu (un nombre, 100k, 10M ou def) : ")
                                   + ", ".join(unknown))
             if len(self.custom_sizes(ctx)) > CUSTOM_SLOTS:
                 raise RunnerError(ctx.message(f"At most {CUSTOM_SLOTS} BUFFER_SIZEs outside the usual list.",
@@ -84,7 +94,7 @@ class GnlProject(Project):
             if (ctx.options.part and ctx.options.part != part) or (part == 2 and not bonus):
                 continue
             prefix = "b" if part == 2 else ""
-            result += [(part, size, f"{prefix}bs{size}") for size in sizes if selected is None or size in selected]
+            result += [(part, size, prefix + suite_key(size)) for size in sizes if selected is None or size in selected]
             # other sizes: their own slot, in the mandatory and the bonus part
             result += [(part, size, f"{prefix}bsc{slot}") for slot, size in enumerate(custom, 1)]
         return result
@@ -186,6 +196,7 @@ class GnlProject(Project):
             if part == 2:
                 tests.append(ctx.root / "src/gnl/t_gnl_bonus.c")
             defines = [*flags, "-D", f"Z_BS={-1 if size == 'def' else size}", "-D", f"GNL_SUITE={key}",
+                       *(["-D", "Z_DEF=1"] if size == "def" else []),
                        *slot, *bible]
             test_objects = [ctx.cached_object(test, defines, out / f"{test.stem}.log") for test in tests]
             if None in test_objects:
@@ -211,11 +222,11 @@ class GnlProject(Project):
             if files:
                 # --file: only your files, for each selected BUFFER_SIZE
                 args.extend(["--name", "ton fichier :,fichier généré :"])
-            if size == "0" or (size != "def" and int(size) >= 10000000):
+            if no_read(size) or (size != "def" and int(size) >= 10000000):
                 args.append("--spec-pass")
             job["args"] = args
-            # -fsanitize (not 0 and 10M+: no line read / a buffer that big on the stack)
-            if san_ok and size != "0" and (size == "def" or int(size) < 10000000):
+            # -fsanitize (not <= 0 and 10M+: no line read / a buffer that big on the stack)
+            if san_ok and not no_read(size) and (size == "def" or int(size) < 10000000):
                 built, _ = sanitize.compile_objects(
                     ctx, [ctx.options.directory / f"{name}{suffix}.c" for name in
                           ("get_next_line", "get_next_line_utils")], out / "san",
@@ -278,7 +289,7 @@ class GnlProject(Project):
             if job["error"]:
                 size = job["size"]
                 if job["error"] == "compile":
-                    accepted = size == "0" and not ctx.options.speculative
+                    accepted = no_read(size) and not ctx.options.speculative
                     failed |= not accepted
                     print(f"{'▲' if accepted else '✘'} BUFFER_SIZE={size}: " + ctx.message(
                         "compilation failed; see", "échec de compilation ; voir") + f" {job['out']}",

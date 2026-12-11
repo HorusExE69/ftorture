@@ -5,7 +5,7 @@
 This project has no Makefile: ftorture compiles your files itself, in its `build/`
 folder (nothing is written in your repository), **once per `BUFFER_SIZE`**. Each size
 is one line of the report: 1, 2, 3, 5, 7, 10, 42, 100, 1024, 9999, 100,000,
-10,000,000, the default value (no `-D`), and 0.
+10,000,000, the default value (no `-D`), 0 and -1.
 
 - **Contents**: empty file, one line with or without `\n`, only `\n`, lines of
   `BUFFER_SIZE - 1`, `BUFFER_SIZE` and `BUFFER_SIZE + 1` characters, lines of 10,000 and
@@ -37,7 +37,7 @@ is one line of the report: 1, 2, 3, 5, 7, 10, 42, 100, 1024, 9999, 100,000,
   prototype, README with the algorithm.
 
 **Any buffer size, your own files**: `-f` takes any list of `BUFFER_SIZE`s
-(`3,77,4096`, `100k` = 100 000, `10M`, `def`); a size outside the usual list gets its own
+(`3,77,4096`, `100k` = 100 000, `10M`, `def`, negatives with `-f=-5`); a size outside the usual list gets its own
 line (8 at most) and runs in the bonus too. `--file` replaces the usual tests with your
 inputs: a text file of yours, read line by line and compared with its content, or a size
 (`64k`, `2M`) that generates random lines of 0 to 200 characters, one of 10 000, the last
@@ -57,5 +57,7 @@ far beyond the buffer. A stash rebuilt by a `strjoin` after every `read()` is qu
 is kept in a ▲ "in less than 3 s" test that stops after 3 s and says why, and `-e` measures
 that cost.
 
-`BUFFER_SIZE=0` and `BUFFER_SIZE=10000000` count as ▲: the subject asks the question
-(a 10 MB buffer on the stack crashes); you need to be able to explain it.
+`BUFFER_SIZE=0`, negative sizes and `BUFFER_SIZE=10000000` count as ▲: the subject asks the
+question (a 10 MB buffer on the stack crashes); you need to be able to explain it. With a
+size of 0 or less, `get_next_line` must return `NULL`, without crash or leak; a file that
+does not compile with it (`char buf[BUFFER_SIZE]`) is a ▲ too.

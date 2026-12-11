@@ -5,7 +5,7 @@
 Pas de Makefile dans ce projet : ftorture compile tes fichiers lui-même, dans son dossier
 `build/` (rien n'est écrit dans ton dépôt), **une fois par `BUFFER_SIZE`**. Chaque taille
 donne une ligne du rapport : 1, 2, 3, 5, 7, 10, 42, 100, 1024, 9999, 100 000,
-10 000 000, la valeur par défaut (sans `-D`), et 0.
+10 000 000, la valeur par défaut (sans `-D`), 0 et -1.
 
 - **Contenus** : fichier vide, une ligne avec ou sans `\n`, que des `\n`, lignes de
   `BUFFER_SIZE - 1`, `BUFFER_SIZE` et `BUFFER_SIZE + 1` caractères, lignes de 10 000 et
@@ -39,7 +39,7 @@ donne une ligne du rapport : 1, 2, 3, 5, 7, 10, 42, 100, 1024, 9999, 100 000,
   prototype, README avec l'algorithme.
 
 **Tailles de buffer et fichiers au choix** : `-f` accepte n'importe quelle liste de
-`BUFFER_SIZE` (`3,77,4096`, `100k` = 100 000, `10M`, `def`) ; une taille hors de la liste
+`BUFFER_SIZE` (`3,77,4096`, `100k` = 100 000, `10M`, `def`, les négatifs avec `-f=-5`) ; une taille hors de la liste
 habituelle a sa propre ligne (8 au maximum) et passe aussi dans le bonus. `--file` remplace
 les tests habituels par tes entrées : un fichier texte à toi, lu ligne à ligne et comparé à
 son contenu, ou une taille (`64k`, `2M`) qui génère des lignes aléatoires de 0 à 200
@@ -60,5 +60,7 @@ après chaque `read()` est quadratique : avant, `BUFFER_SIZE=1` y passait des mi
 finissait en `T`. La vraie ligne de 100 000 caractères est gardée dans un test ▲ « en moins
 de 3 s » qui s'arrête au bout de 3 s et explique pourquoi, et `-e` mesure ce coût.
 
-`BUFFER_SIZE=0` et `BUFFER_SIZE=10000000` comptent comme ▲ : le sujet pose la question
-(un buffer de 10 Mo sur la pile crashe), à toi de savoir l'expliquer.
+`BUFFER_SIZE=0`, les tailles négatives et `BUFFER_SIZE=10000000` comptent comme ▲ : le sujet
+pose la question (un buffer de 10 Mo sur la pile crashe), à toi de savoir l'expliquer. Avec
+une taille de 0 ou moins, `get_next_line` doit renvoyer `NULL`, sans crash ni fuite ; un
+fichier qui ne compile pas avec (`char buf[BUFFER_SIZE]`) est aussi un ▲.

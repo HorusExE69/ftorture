@@ -1,7 +1,9 @@
 /* ************************************************************************** */
 /*  get_next_line tester helpers.                                             */
 /*  The tester is rebuilt once per BUFFER_SIZE with:                          */
-/*    -D BUFFER_SIZE=n -D Z_BS=n -D GNL_SUITE=bsN   (Z_BS=-1: default value)  */
+/*    -D BUFFER_SIZE=n -D Z_BS=n -D GNL_SUITE=bsN                           */
+/*  without -D BUFFER_SIZE (the default of your header): -D Z_DEF=1 Z_BS=-1 */
+/*  BUFFER_SIZE <= 0 (Z_NOREAD): nothing can be read, NULL is expected     */
 /*  read() is wrapped (-Wl,--wrap=read): bytes are counted and one call can   */
 /*  be forced to fail.                                                        */
 /* ************************************************************************** */
@@ -14,6 +16,11 @@
 # ifndef Z_BS
 #  define Z_BS 42
 # endif
+# ifndef Z_DEF
+#  define Z_DEF 0
+# endif
+/* a real BUFFER_SIZE of 0 or less (not the default) */
+# define Z_NOREAD (!Z_DEF && Z_BS <= 0)
 # ifndef GNL_SUITE
 #  define GNL_SUITE bs42
 # endif

@@ -32,16 +32,17 @@ TEST(GNL_SUITE, NAME) \
 	close(fd); \
 }
 
-#if Z_BS == 0
+#if Z_NOREAD
 
-/* BUFFER_SIZE=0 makes no sense: only "no crash, no leak" is checked (▲) */
-TEST(GNL_SUITE, "BUFFER_SIZE=0 : NULL, sans crash ni fuite")
+/* BUFFER_SIZE <= 0 makes no sense: get_next_line must return NULL, without
+   crash or leak (▲: the pass runs with --spec-pass)                      */
+TEST(GNL_SUITE, "BUFFER_SIZE <= 0 : NULL, sans crash ni fuite")
 {
 	int		fd = gnl_file("abc\ndef\n", 8);
 	char	*r = get_next_line(fd);
 
-	INPUT("get_next_line(fd) compilé avec -D BUFFER_SIZE=0");
-	CHECK(r == NULL, "avec BUFFER_SIZE=0, get_next_line devrait renvoyer NULL");
+	INPUT("get_next_line(fd) compilé avec -D BUFFER_SIZE=%d", Z_BS);
+	CHECK(r == NULL, "avec BUFFER_SIZE=%d, get_next_line devrait renvoyer NULL", Z_BS);
 	free(r);
 	close(fd);
 }
@@ -174,7 +175,7 @@ TEST(GNL_SUITE, "gros fichier (~80 Ko, longueurs variées)")
    buffer of text in the stash, and a stash moved after every line copies
    it 99 594 times (100K: 5 GB). Each cut is at a line end.             */
 #ifdef Z_BIBLE
-# if Z_BS < 0 || (Z_BS >= 32 && Z_BS <= 10000)
+# if Z_DEF || (Z_BS >= 32 && Z_BS <= 10000)
 #  define BIBLE_NAME "la Bible entière (King James, 4,3 Mo)"
 #  define BIBLE_KEEP ((size_t)-1)
 # elif Z_BS < 32
@@ -397,7 +398,7 @@ TEST(GNL_SUITE, "read() avec une taille = BUFFER_SIZE")
 	close(fd);
 	INPUT("chaque read() de get_next_line");
 	CHECK(g_st_calls > 0, "get_next_line n'a jamais appelé read()");
-	if (Z_BS >= 0)
+	if (!Z_DEF)
 		CHECK(!g_st_bad, "read() appelé avec une taille de %zu au lieu de BUFFER_SIZE=%d",
 			g_st_bad_size, Z_BS);
 	else if (&ftorture_default_bs)

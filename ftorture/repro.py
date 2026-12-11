@@ -64,7 +64,7 @@ def student_objects(ctx: Context, project: Project, token: Token) -> tuple[list[
         from .projects.gnl import buffer_size
         bonus = token.suite.startswith("bbs")
         key = token.suite[1:] if bonus else token.suite      # bbs42 -> bs42
-        size = buffer_size(token.size or key.removeprefix("bs")) or "42"
+        size = buffer_size(token.size or key.removeprefix("bs").replace("m", "-", 1)) or "42"
         suffix = "_bonus" if bonus else ""
         out = ctx.build / "repro"
         defines = [] if size == "def" else ["-D", f"BUFFER_SIZE={size}"]
@@ -74,7 +74,8 @@ def student_objects(ctx: Context, project: Project, token: Token) -> tuple[list[
             ctx.require([*ctx.cc, "-g", "-Wall", "-Wextra", "-Werror", *defines, f"-I{directory}",
                          "-c", directory / f"{name}.c", "-o", obj], out / f"{name}.log")
             objects.append(obj)
-        flags = ["-D", f"Z_BS={-1 if size == 'def' else size}", "-D", f"GNL_SUITE={token.suite or 'bs42'}"]
+        flags = ["-D", f"Z_BS={-1 if size == 'def' else size}", "-D", f"GNL_SUITE={token.suite or 'bs42'}",
+                 *(["-D", "Z_DEF=1"] if size == "def" else [])]
         return [*objects, "-Wl,--wrap=read"], flags
     # archive projects (libft, ft_printf)
     rule = "bonus" if "bonus" in token.file else "all"

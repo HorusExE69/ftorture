@@ -398,8 +398,8 @@ class RunnerTests(unittest.TestCase):
 
     def test_gnl_custom_buffer_sizes_files_and_timeout(self):
         from ftorture.projects.gnl import buffer_size, file_entry
-        self.assertEqual([buffer_size(t) for t in ("42", "042", "100k", "10M", "def", "0", "-1", "x")],
-                         ["42", "42", "100000", "10000000", "def", "0", None, None])
+        self.assertEqual([buffer_size(t) for t in ("42", "042", "100k", "10M", "def", "0", "-1", "-5k", "x", "--1")],
+                         ["42", "42", "100000", "10000000", "def", "0", "-1", "-5000", None, None])
         ctx = Context(ROOT, "gnl", Options(Path("/unused"), functions="1,77,100k,77,3000"))
         self.assertEqual(GNL.passes(ctx, bonus=True), [
             (1, "1", "bs1"), (1, "100000", "bs100000"), (1, "77", "bsc1"), (1, "3000", "bsc2"),
@@ -412,7 +412,7 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(file_entry("2M", Path(tmp)), ("", 2 * 1024 * 1024))
             with self.assertRaises(ValueError):
                 file_entry("missing.txt", Path(tmp))
-            for options in (Options(Path(tmp), functions="1,-3"), Options(Path(tmp), files=("nope.txt",)),
+            for options in (Options(Path(tmp), functions="1,-x"), Options(Path(tmp), files=("nope.txt",)),
                             Options(Path(tmp), files=("1G",)),
                             Options(Path(tmp), functions=",".join(str(n) for n in range(11, 20)))):
                 (Path(tmp) / "get_next_line.h").touch()
@@ -843,6 +843,28 @@ class IntegrationTests(unittest.TestCase):
             # without -D: the default of the header
             self.assertIn("read() called with a size of 3 instead of BUFFER_SIZE=42 (default)", result.stdout)
             self.assertNotIn("instead of BUFFER_SIZE=1", result.stdout)    # 1 <= 3: right size
+
+    def test_gnl_negative_buffer_size(self):
+        from ftorture.projects.gnl import suite_key
+        self.assertEqual([suite_key(size) for size in ("42", "def", "0", "-1")], ["bs42", "bsdef", "bs0", "bsm1"])
+        for guarded in (True, False):
+            with self.subTest(guarded=guarded), tempfile.TemporaryDirectory() as tmp:
+                directory = Path(tmp)
+                (directory / "get_next_line.h").write_text("char *get_next_line(int fd);\n")
+                source = GNL_SOURCE if guarded else GNL_SOURCE.replace(
+                    "if (fd < 0 || BUFFER_SIZE <= 0 ||", "if (BUFFER_SIZE <= 0) { char *x = malloc(2); "
+                    "if (x) { x[0] = 'a'; x[1] = 0; } return x; }\n    if (fd < 0 ||")
+                (directory / "get_next_line.c").write_text(source)
+                (directory / "get_next_line_utils.c").write_text("")
+                args = ("gnl", directory, "--no-checks", "--no-valgrind", "--no-sanitize", "-p", "1",
+                        "-f=-1,-42", "--lang", "en", "--no-color")
+                result = self.invoke(*args)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)   # ▲ at most
+                self.assertIn("BUFFER_SIZE=-1", result.stdout)
+                self.assertIn("BUFFER_SIZE=-42", result.stdout)
+                self.assertNotIn("Unknown BUFFER_SIZE", result.stdout + result.stderr)
+                strict = self.invoke(*args, "-s")
+                self.assertEqual(strict.returncode, 0 if guarded else 1, strict.stdout + strict.stderr)
 
     def test_gnl_custom_size_and_files_only(self):
         with tempfile.TemporaryDirectory() as tmp:

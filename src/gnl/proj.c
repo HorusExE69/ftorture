@@ -23,6 +23,7 @@ static t_func	g_gnl_suites[] = {
 	S(bs1024, "BUFFER_SIZE=1024", 1), S(bs9999, "BUFFER_SIZE=9999", 1),
 	S(bs100000, "BUFFER_SIZE=100K", 1), S(bs10000000, "BUFFER_SIZE=10M", 1),
 	S(bsdef, "sans -D (défaut)", 1), S(bs0, "BUFFER_SIZE=0", 1),
+	S(bsm1, "BUFFER_SIZE=-1", 1),
 	S(bbs1, "BUFFER_SIZE=1", 2), S(bbs42, "BUFFER_SIZE=42", 2),
 	S(bbs9999, "BUFFER_SIZE=9999", 2), S(bbs10000000, "BUFFER_SIZE=10M", 2),
 	/* -f with other sizes: one slot per custom BUFFER_SIZE, labelled by the

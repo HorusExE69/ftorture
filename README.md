@@ -12,7 +12,7 @@ and what it reads outside its memory.
 |---|---|---|
 | **libft** | v19.3 | all 43 functions (parts 1, 2 and 3), ~400 tests + fuzzing |
 | **ft_printf** | v12.1 | `cspdiuxX%` + bonus `-0.`, width, `# +`, ~22,000 calls compared with `printf` |
-| **get_next_line** | v14.3 | 14 `BUFFER_SIZE`s, files, stdin, pipe, `read` errors, multi-fd bonus |
+| **get_next_line** | v14.3 | 15 `BUFFER_SIZE`s (negatives too), files, stdin, pipe, `read` errors, multi-fd bonus |
 | **push_swap** | v1.2 | errors, the 4 strategies, `--bench`, 100 / 500 number thresholds, valgrind, `checker` bonus |
 | **A-Maze-ing** (`amazing`) | v2.3 | the output file of many configs judged (walls, connectivity, 42, no 3x3, shortest path, perfect / Pac-Man), config errors, Makefile, `mazegen` package, flake8, mypy |
 | **py00** (`python-module-00`) | v3.0 | *Growing Code*: `ex0`–`ex7`, I/O, recursion, type annotations, `flake8`, `mypy --strict`, AST checks |

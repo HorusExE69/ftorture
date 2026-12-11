@@ -7,7 +7,7 @@
 #include <sys/resource.h>
 #include "gnl.h"
 
-#if Z_BS != 0
+#if !Z_NOREAD
 
 /* round-robin over n fds until all of them are finished */
 static void	round_robin(const char *file, int line, t_gnl *g, int n)

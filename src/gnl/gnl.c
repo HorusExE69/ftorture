@@ -26,7 +26,7 @@ ssize_t	ftorture_student_read(int fd, void *buf, size_t n)
 
 	if (g_st_calls++ == 0)
 		g_st_size = n;
-	want = Z_BS >= 0 ? (size_t)Z_BS : &ftorture_default_bs ? (size_t)ftorture_default_bs : g_st_size;
+	want = !Z_DEF ? (size_t)Z_BS : &ftorture_default_bs ? (size_t)ftorture_default_bs : g_st_size;
 	if (n != want && !g_st_bad)
 	{
 		g_st_bad = 1;
@@ -95,7 +95,7 @@ static const char	*bs_str(void)
 {
 	static char	b[32];
 
-	if (Z_BS < 0)
+	if (Z_DEF)
 		return ("défaut");
 	snprintf(b, sizeof(b), "%d", Z_BS);
 	return (b);
