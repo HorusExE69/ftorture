@@ -15,6 +15,7 @@ Chaque page existe en anglais (`en/`) et en français (`fr/`).
 | [push_swap](en/push_swap.md) | [push_swap](fr/push_swap.md) | the 4 strategies, `--bench`, thresholds, official checker, bonus |
 | [Python modules](en/python-modules.md) | [Modules Python](fr/python-modules.md) | py00 to py06b: mypy --strict and annotations |
 | [A-Maze-ing](en/amazing.md) | [A-Maze-ing](fr/amazing.md) | the output file judged, errors, Makefile, mazegen package |
+| [Fly-in](en/flyin.md) | [Fly-in](fr/flyin.md) | the turns judged, the subject maps vs their optimum, parsing errors |
 | [Checks](en/checks.md) | [Vérifications](fr/checks.md) | files, Makefile, norminette, includes, symbols, prototypes |
 | [Understanding failures](en/failures.md) | [Comprendre les erreurs](fr/failures.md) | `-v`, `--repro`, crashes vs the libc, legend |
 | [Valgrind](en/valgrind.md) | [Valgrind](fr/valgrind.md) | memcheck: invalid reads/writes, uninitialised values |

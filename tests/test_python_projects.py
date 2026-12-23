@@ -770,6 +770,81 @@ class Py05bTests(unittest.TestCase):
                                        "--no-cache"]), 1)
 
 
+class FlyinTests(unittest.TestCase):
+    """Fly-in: the judge replays the turns with the subject's rules."""
+
+    QUEUE = ("nb_drones: 2\nstart_hub: s 0 0\nhub: r 1 0 [zone=restricted]\nend_hub: g 2 0\n"
+             "connection: s-r [max_link_capacity=1]\nconnection: r-g\n")
+    LINE = "nb_drones: 2\nstart_hub: s 0 0\nhub: a 1 0\nhub: x 0 1 [zone=blocked]\nend_hub: g 2 0\n" \
+           "connection: s-a\nconnection: a-g\nconnection: s-x\nconnection: x-g\n"
+
+    def judge(self, text: str, lines: list[str]) -> tuple[list[str], int]:
+        from ftorture.projects.flyin import judge, parse_map
+        return judge(parse_map(text), lines)
+
+    def test_valid_turns(self):
+        # the subject's queue example, and a column of drones in single file
+        self.assertEqual(self.judge(self.QUEUE, ["D1-s-r", "D1-r D2-s-r", "D1-g D2-r", "D2-g"]), ([], 4))
+        self.assertEqual(self.judge(self.QUEUE, ["D1-r-s", "D1-r D2-r-s", "D1-g D2-r", "D2-g"]), ([], 4))
+        self.assertEqual(self.judge(self.LINE, ["D1-a", "D1-g D2-a", "D2-g"]), ([], 3))
+
+    def test_each_rule_is_enforced(self):
+        cases = {
+            "takes 2 turns": (self.QUEUE, ["D1-r", "D1-g"]),
+            "waits on the connection": (self.QUEUE, ["D1-s-r", "D2-s-r"]),
+            "carries 2 drones": (self.QUEUE, ["D1-s-r D2-s-r"]),
+            "holds 2 drones": (self.LINE, ["D1-a D2-a"]),
+            "is blocked": (self.LINE, ["D1-x"]),
+            "not connected": (self.LINE, ["D1-g"]),
+            "not delivered": (self.LINE, ["D1-a", "D1-g"]),
+            "moves twice": (self.LINE, ["D1-a D1-a"]),
+            "after being delivered": (self.LINE, ["D1-a", "D1-g D2-a", "D1-a D2-g"]),
+            "only towards a restricted zone": (self.LINE, ["D1-s-a"]),
+            "does not exist": (self.LINE, ["D3-a"]),
+        }
+        for needle, (text, lines) in cases.items():
+            with self.subTest(needle):
+                problems, _ = self.judge(text, [line for line in lines if line])
+                self.assertTrue(problems and needle in problems[0], problems)
+
+    def test_simulation_lines(self):
+        from ftorture.projects.flyin import simulation_lines
+        out = "Planning...\n\x1b[32mD1-a\x1b[0m D2-b\nTurn 2: D1-g\n\nD1-g D2-g\n"
+        self.assertEqual(simulation_lines(out), ["D1-a D2-b", "D1-g D2-g"])
+
+    def test_detection(self):
+        self.assertEqual(find("fly-in").key, "flyin")
+        self.assertEqual(detect(FIXTURES / "flyin").key, "flyin")
+
+    def copy(self, tmp: str, old: str = "", new: str = "") -> Path:
+        root = Path(tmp) / "flyin"
+        shutil.copytree(FIXTURES / "flyin", root)
+        if old:
+            path = root / "fly_in.py"
+            text = path.read_text()
+            self.assertIn(old, text)
+            path.write_text(text.replace(old, new))
+        return root
+
+    def test_good_submission_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.copy(tmp)
+            self.assertEqual(main(["flyin", str(root), "--lang", "en", "--no-color", "--no-cache", "-s"]), 0)
+
+    def test_each_mistake_is_caught(self):
+        cases = {
+            "restricted in one turn": ("subject", 'if fly.zones[other].kind == "restricted":', "if False:"),
+            "link capacity ignored": ("subject", "if self.link_use[(link, turn + 1)] >= fly.links[link]:",
+                                      "if False:"),
+            "traceback on a bad map": ("errors", "except (MapError, OSError) as error:", "except OSError as error:"),
+        }
+        for name, (suite, old, new) in cases.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                root = self.copy(tmp, old, new)
+                self.assertEqual(main(["flyin", str(root), "-f", suite, "--no-checks", "--no-color", "--no-cache"]),
+                                 1)
+
+
 class AmazingTests(unittest.TestCase):
     """A-Maze-ing: the output-file judge follows the subject's rules."""
 

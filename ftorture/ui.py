@@ -88,7 +88,8 @@ class Terminal:
                     "py05": ("> your python will talk", "> ton python va parler"),
                     "py05b": ("> your python will talk", "> ton python va parler"),
                     "py06b": ("> your python will talk", "> ton python va parler"),
-                    "amazing": ("> your maze will talk", "> ton labyrinthe va parler")}
+                    "amazing": ("> your maze will talk", "> ton labyrinthe va parler"),
+                    "flyin": ("> your drones will talk", "> tes drones vont parler")}
             tag = self.t(*tags.get(project.key, ("> your code will talk", "> ton code va parler")))
         self.write(f"   {self.medium}▚▚ {subtitle} ▞▞{self.reset}\n")
         self.write(f"   {self.ph}{tag}{self.reset}{self.escape('5')}{self.ph}_{self.reset}\n\n")
@@ -285,6 +286,8 @@ def choose_project(terminal: Terminal, registry: Registry):
                             "The Codex · ex0-ex4 · venv, Poetry, .env, packages, imports · mypy"),
         "amazing": terminal.t("maze generator · output file judged · Makefile · mazegen package",
                               "générateur de labyrinthe · fichier de sortie jugé · Makefile · paquet mazegen"),
+        "flyin": terminal.t("drone routing · turns judged · subject maps vs optimum · parser errors",
+                            "routage de drones · tours jugés · cartes du sujet vs optimum · erreurs de parsing"),
     }
     python = [project for project in projects if is_python(project) and not project.custom]
     # main menu: the C projects, one entry for every Python module, then custom suites
@@ -299,7 +302,7 @@ def choose_project(terminal: Terminal, registry: Registry):
         if entry == PYTHON:
             names = ", ".join(p.key for p in python)
             return ("PYTHON MODULES", terminal.t(f"{len(python)} modules · {names} ›", f"{len(python)} modules · {names} ›"), False)
-        label = entry.name if entry.custom else {"printf": "FT_PRINTF", "amazing": "A-MAZE-ING"}.get(
+        label = entry.name if entry.custom else {"printf": "FT_PRINTF", "amazing": "A-MAZE-ING", "flyin": "FLY-IN"}.get(
             entry.key, entry.key.upper())
         return (label, ("[CUSTOM] " if entry.custom else "") + descriptions.get(entry.key, entry.name), entry.custom)
 

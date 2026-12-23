@@ -15,6 +15,7 @@ and what it reads outside its memory.
 | **get_next_line** | v14.3 | 15 `BUFFER_SIZE`s (negatives too), files, stdin, pipe, `read` errors, multi-fd bonus |
 | **push_swap** | v1.2 | errors, the 4 strategies, `--bench`, 100 / 500 number thresholds, valgrind, `checker` bonus |
 | **A-Maze-ing** (`amazing`) | v2.3 | the output file of many configs judged (walls, connectivity, 42, no 3x3, shortest path, perfect / Pac-Man), config errors, Makefile, `mazegen` package, flake8, mypy |
+| **Fly-in** (`flyin`) | v3.1 | the turns replayed by an independent judge (moves, restricted zones in 2 turns, zone and link capacities, delivery), the 10 subject maps against their optimum (≤ 1.25 ×), trap maps, 100 drones, parsing errors with their line, unsolvable maps, Makefile, flake8, mypy, OOP |
 | **py00** (`python-module-00`) | v3.0 | *Growing Code*: `ex0`–`ex7`, I/O, recursion, type annotations, `flake8`, `mypy --strict`, AST checks |
 | **py01** (`python-module-01`) | v3.2 | *Code Cultivation*: `ex0`–`ex6`, OOP, encapsulation, inheritance, `flake8`, `mypy --strict`, AST checks |
 | **py02** (`python-module-02`) | v3.0 | *Garden Guardian*: `ex0`–`ex4`, exceptions (`try`/`except`/`finally`, `raise`, custom exceptions), `flake8`, `mypy --strict`, AST checks |
@@ -70,6 +71,7 @@ Everything is in [`docs/`](docs/README.md) (English and French).
 | [push_swap](docs/en/push_swap.md) | the 4 strategies, `--bench`, thresholds, official checker, bonus |
 | [Python modules](docs/en/python-modules.md) | py00 to py06b: mypy --strict and annotations |
 | [A-Maze-ing](docs/en/amazing.md) | the output file judged, errors, Makefile, mazegen package |
+| [Fly-in](docs/en/flyin.md) | the turns judged, the subject maps vs their optimum, parsing errors |
 
 **Checks and results**
 

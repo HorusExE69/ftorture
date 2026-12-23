@@ -14,8 +14,9 @@ from .py04 import PROJECT as PY04
 from .py05 import PROJECT as PY05, PY06B
 from .py05b import PROJECT as PY05B
 from .amazing import PROJECT as AMAZING
+from .flyin import PROJECT as FLYIN
 
-PROJECTS: tuple[Project, ...] = (LIBFT, PRINTF, GNL, PUSH_SWAP, PY00, PY01, PY02, PY03, PY04, PY05, PY05B, PY06B, AMAZING)
+PROJECTS: tuple[Project, ...] = (LIBFT, PRINTF, GNL, PUSH_SWAP, PY00, PY01, PY02, PY03, PY04, PY05, PY05B, PY06B, AMAZING, FLYIN)
 
 
 def find(name: str) -> Project | None:
