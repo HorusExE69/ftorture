@@ -9,6 +9,11 @@ without mypy installed, an annotation check: every function (methods and nested 
 included) has typed parameters and a return type, and a generic type has its parameters
 (`list[int]`, not `list`), in signatures and in variable annotations.
 
+**Functions called** (every module, and A-Maze-ing): a function, class or method shown
+instead of called — `f"{test}"`, `print(test)`, `str(self.describe)`, `"{}".format(test)`,
+`"%s" % test` — is ✘. It prints `<function test at 0x...>` and the program does not
+crash, so no behaviour test would see it. A property (`self.name`) is fine.
+
 ## py03 · Data Quest
 
 Each exercise may use the builtins its subject lists, `str` / `int` / `float`, the built-in

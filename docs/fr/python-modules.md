@@ -10,6 +10,11 @@ et fonctions imbriquées comprises) a ses paramètres et son retour typés, et u
 générique a ses paramètres (`list[int]`, pas `list`), dans les signatures comme dans les
 annotations de variables.
 
+**Fonctions appelées** (tous les modules, et A-Maze-ing) : une fonction, une classe ou une
+méthode affichée au lieu d'être appelée — `f"{test}"`, `print(test)`, `str(self.describe)`,
+`"{}".format(test)`, `"%s" % test` — est ✘. Ça affiche `<function test at 0x...>` sans
+planter, donc aucun test de comportement ne le verrait. Une property (`self.name`) est OK.
+
 ## py03 · Data Quest
 
 Chaque exercice peut utiliser les builtins listés par le sujet, `str` / `int` / `float`, les

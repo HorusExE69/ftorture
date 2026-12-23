@@ -376,6 +376,75 @@ def check_authorized(session: CheckSession, trees: dict[str, ast.Module],
     session.details(issues, 8)
 
 
+def uncalled_functions(rel: str, tree: ast.Module) -> list[str]:
+    """A function, class or method printed instead of called: f"{test}",
+    print(test), str(self.describe), "{}".format(test)... shows
+    "<function test at 0x...>" and runs fine, so no test catches it."""
+    stored = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)
+              and isinstance(node.ctx, (ast.Store, ast.Del))}
+    stored |= {node.arg for node in ast.walk(tree) if isinstance(node, ast.arg)}
+    stored |= {(alias.asname or alias.name).split(".")[0] for node in ast.walk(tree)
+               if isinstance(node, (ast.Import, ast.ImportFrom)) for alias in node.names}
+    callables = {node.name for node in ast.walk(tree)
+                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))} - stored
+    methods: dict[int, set[str]] = {}            # id(class) -> its methods (not properties)
+    for cls in (node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)):
+        assigned = {target.attr for node in ast.walk(cls) if isinstance(node, (ast.Assign, ast.AugAssign,
+                                                                              ast.AnnAssign))
+                    for target in (node.targets if isinstance(node, ast.Assign) else [node.target])
+                    if isinstance(target, ast.Attribute)}
+        methods[id(cls)] = {item.name for item in cls.body if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+                            and not any(isinstance(d, (ast.Name, ast.Attribute)) and
+                                        (d.id if isinstance(d, ast.Name) else d.attr) in
+                                        ("property", "setter", "getter", "cached_property")
+                                        for d in item.decorator_list)} - assigned
+    issues: list[str] = []
+
+    def shown(value: ast.expr, owner: ast.ClassDef | None) -> None:
+        if isinstance(value, ast.Name) and value.id in callables:
+            issues.append(f"{rel}:{value.lineno} {value.id} shown without (): prints <function {value.id} ...>")
+        elif isinstance(value, ast.Attribute) and isinstance(value.value, ast.Name) \
+                and value.value.id in ("self", "cls") and owner is not None \
+                and value.attr in methods.get(id(owner), set()):
+            issues.append(f"{rel}:{value.lineno} {value.value.id}.{value.attr} shown without (): "
+                          f"prints <bound method ...>")
+
+    def visit(node: ast.AST, owner: ast.ClassDef | None) -> None:
+        if isinstance(node, ast.ClassDef):
+            owner = node
+        if isinstance(node, ast.FormattedValue):
+            shown(node.value, owner)
+        elif isinstance(node, ast.Call):
+            func = node.func
+            if isinstance(func, ast.Name) and func.id in ("print", "str") and "print" not in stored:
+                for arg in node.args:
+                    shown(arg, owner)
+            elif isinstance(func, ast.Attribute) and func.attr == "format" and isinstance(func.value, ast.Constant):
+                for arg in node.args:
+                    shown(arg, owner)
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mod) and isinstance(node.left, ast.Constant) \
+                and isinstance(node.left.value, str):
+            for arg in node.right.elts if isinstance(node.right, ast.Tuple) else [node.right]:
+                shown(arg, owner)
+        for child in ast.iter_child_nodes(node):
+            visit(child, owner)
+    visit(tree, None)
+    return issues
+
+
+def check_uncalled(session: CheckSession, trees: dict[str, ast.Module]) -> None:
+    issues = [issue for rel, tree in trees.items() for issue in uncalled_functions(rel, tree)]
+    session.check(
+        "KO" if issues else "OK",
+        "Functions called", "Fonctions appelées",
+        f"{len(issues)} function(s) printed instead of called (missing ())" if issues
+        else "no function printed instead of called",
+        f"{len(issues)} fonction(s) affichée(s) au lieu d'être appelée(s) (() oubliées)" if issues
+        else "aucune fonction affichée au lieu d'être appelée",
+    )
+    session.details(issues, 8)
+
+
 def check_naming(session: CheckSession, trees: dict[str, ast.Module]) -> None:
     issues: list[str] = []
     for rel, tree in trees.items():
@@ -436,6 +505,7 @@ def python_checks(ctx: Context, specs: tuple[ExerciseSpec, ...], *,
         report.section("CODE")
         check_top_level_policy(session, trees, specs)
         check_authorized(session, trees, specs)
+        check_uncalled(session, trees)
         if check_naming_conventions:
             check_naming(session, trees)
     finally:

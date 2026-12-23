@@ -33,7 +33,7 @@ from .python import PyOutcome, PySuite, PyTestCase, PythonProject, run_python_su
 from ..checks import CheckSession
 from ..runtime import Context
 from ..subject.common import check_readme, project_files
-from ..subject.python import ExerciseSpec, check_flake8
+from ..subject.python import ExerciseSpec, check_flake8, check_uncalled
 
 SKIP_DIRS = {".venv", "venv", "env", ".env", ".tox", "build", "dist", "__pycache__", ".mypy_cache", ".git",
              "site-packages", "node_modules", ".pytest_cache"}
@@ -494,6 +494,13 @@ def amazing_checks(ctx: Context) -> None:
                       f"open() outside a with: {len(bare_open)}" if bare_open else "every open() in a with",
                       f"open() hors d'un with : {len(bare_open)}" if bare_open else "chaque open() dans un with")
         session.details(bare_open, 4)
+        trees = {}
+        for rel in files:
+            try:
+                trees[rel] = ast.parse((directory / rel).read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, SyntaxError):
+                continue
+        check_uncalled(session, trees)
     finally:
         report.write(ctx.checks_file)
 

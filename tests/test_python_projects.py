@@ -438,6 +438,43 @@ class StrictTypingTests(unittest.TestCase):
 PY02 = Path(__file__).resolve().parent / "fixtures" / "py02"
 
 
+class UncalledFunctionTests(unittest.TestCase):
+    """f"{test}" prints <function test at 0x...>: nothing crashes, so only a check sees it."""
+
+    def test_functions_and_methods_printed_without_parentheses(self):
+        import ast
+        from ftorture.subject.python import uncalled_functions
+        source = (
+            "def test() -> str:\n    return 'x'\n\n\n"
+            "class A:\n"
+            "    @property\n    def name(self) -> str:\n        return 'n'\n\n"
+            "    def describe(self) -> str:\n        return 'a'\n\n"
+            "    def show(self) -> None:\n"
+            "        print(f'{self.name} {self.describe()}')\n"     # fine
+            "        print(f'{self.describe}')\n\n\n"             # line 15
+            "print(f'Ceci est un {test}')\n"                        # line 18
+            "print(f'Ceci est un {test()}')\n"
+            "print(test)\n"                                         # line 20
+            "print('%s' % test, '{}'.format(test))\n"               # line 21 (twice)
+            "print(len([test]))\n"                                  # fine: not shown
+        )
+        lines = [issue.split(":")[1].split()[0] for issue in uncalled_functions("f.py", ast.parse(source))]
+        self.assertEqual(lines, ["15", "18", "20", "21", "21"])
+        # a name reused as a variable is left alone
+        self.assertEqual(uncalled_functions("g.py", ast.parse(
+            "def f() -> int:\n    return 1\n\n\nf = 3\nprint(f'{f}')\n")), [])
+
+    def test_the_check_fails_a_module(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(FIXTURES / "py03", root / "m")
+            path = next((root / "m").rglob("ft_command_quest.py"))
+            path.write_text(path.read_text() + "\n\ndef extra() -> str:\n    return 'x'\n\n\n"
+                            "print(f'{extra}')\n")
+            self.assertEqual(main(["py03", str(root / "m"), "-f", "ex0", "--lang", "en", "--no-color",
+                                   "--no-cache"]), 1)
+
+
 class Py02Tests(unittest.TestCase):
     """python-module-02 (Garden Guardian v3.0): a correct solution passes,
     each kind of mistake the subject describes is caught."""
